@@ -1,24 +1,89 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { CheckCircle2, ClipboardList, History } from "lucide-react";
+import { meQueryOptions } from "@/lib/attendance";
+import { Button } from "@/components/ui/button";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "נוכחות — רישום הגעה בלחיצה אחת" },
+      {
+        name: "description",
+        content:
+          "נרשמים מסמנים הגעתי, האדמין רואה את רשימת הנוכחים בזמן אמת, וכל אחד רואה את היסטוריית ההגעות שלו.",
+      },
+      { property: "og:title", content: "נוכחות — רישום הגעה בלחיצה אחת" },
+      {
+        property: "og:description",
+        content: "רישום נוכחות פשוט לקבוצות: הגעתי בלחיצה, רשימה לאדמין והיסטוריה אישית.",
+      },
+    ],
+  }),
+  component: Landing,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Landing() {
+  const { data: me, isLoading } = useQuery(meQueryOptions());
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="min-h-screen bg-background">
+      <section className="mx-auto flex max-w-3xl flex-col gap-10 px-5 pt-16 pb-20">
+        <div className="space-y-5">
+          <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
+            שלב 1 · נוכחות יומית
+          </span>
+          <h1 className="text-4xl leading-tight font-black tracking-tight text-foreground sm:text-5xl">
+            נוכחות בלחיצה אחת.
+            <br />
+            <span className="text-primary">בלי טפסים, בלי רשימות בנייר.</span>
+          </h1>
+          <p className="max-w-xl text-lg text-muted-foreground">
+            כל מי שנרשם לוחץ על <strong className="text-foreground">הגעתי</strong> ומצטרף
+            לרשימת הנוכחות של היום. שעת ההגעה נקבעת לפי שעון השרת, וההיסטוריה האישית זמינה
+            תמיד.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {isLoading ? null : me ? (
+              <Button asChild size="lg" className="h-14 px-8 text-base">
+                <Link to="/home">כניסה לאזור האישי</Link>
+              </Button>
+            ) : (
+              <>
+                <Button asChild size="lg" className="h-14 px-8 text-base">
+                  <Link to="/auth">הרשמה / התחברות</Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {[
+            {
+              icon: CheckCircle2,
+              title: "הגעתי",
+              text: "כפתור אחד גדול, רישום אחד ליום, חתימת זמן מהשרת.",
+            },
+            {
+              icon: ClipboardList,
+              title: "רשימה לאדמין",
+              text: "מי הגיע היום, באיזו שעה, וייצוא ל-CSV.",
+            },
+            {
+              icon: History,
+              title: "היסטוריה אישית",
+              text: "כל נרשם רואה את ההגעות שלו וסיכום חודשי.",
+            },
+          ].map((item) => (
+            <li key={item.title} className="rounded-2xl border border-border bg-card p-5">
+              <item.icon className="h-6 w-6 text-primary" aria-hidden="true" />
+              <h2 className="mt-3 font-bold text-card-foreground">{item.title}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
   );
 }
