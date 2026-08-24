@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Eye, EyeOff, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,46 @@ export const Route = createFileRoute("/auth")({
   }),
   component: AuthPage,
 });
+
+function PasswordInput({
+  id,
+  value,
+  onChange,
+  placeholder,
+  minLength,
+}: {
+  id: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  placeholder?: string;
+  minLength?: number;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <Input
+        id={id}
+        type={show ? "text" : "password"}
+        dir="ltr"
+        required
+        minLength={minLength}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className="pl-10"
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        className="absolute inset-y-0 left-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+        aria-label={show ? "הסתר סיסמה" : "הצג סיסמה"}
+        tabIndex={-1}
+      >
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+}
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -87,7 +128,15 @@ function AuthPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12">
+    <main className="relative flex min-h-screen items-center justify-center bg-background px-5 py-12">
+      <button
+        type="button"
+        onClick={() => navigate({ to: "/" })}
+        className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        aria-label="יציאה"
+      >
+        <X className="h-5 w-5" />
+      </button>
       <div className="w-full max-w-md">
         <h1 className="text-center text-3xl font-black text-foreground">נוכחות</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
@@ -116,11 +165,8 @@ function AuthPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signin-password">סיסמה</Label>
-                  <Input
+                  <PasswordInput
                     id="signin-password"
-                    type="password"
-                    dir="ltr"
-                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -155,14 +201,11 @@ function AuthPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-password">סיסמה</Label>
-                  <Input
+                  <PasswordInput
                     id="signup-password"
-                    type="password"
-                    dir="ltr"
-                    minLength={6}
-                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    minLength={6}
                   />
                 </div>
                 <Button type="submit" className="h-12 w-full text-base" disabled={loading}>
