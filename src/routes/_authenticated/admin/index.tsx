@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  allAttendanceQueryOptions,
   dayAttendanceQueryOptions,
   formatDate,
   formatTime,
@@ -20,39 +21,46 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
     meta: [
       { title: "רשימת נוכחים — ניהול" },
-      { name: "description", content: "מי הגיע היום, באיזו שעה, וייצוא הרשימה לקובץ." },
+      { name: "description", content: "מי הגיע, באיזו שעה, וייצוא הרשימה לקובץ." },
       { property: "og:title", content: "רשימת נוכחים — ניהול" },
-      { property: "og:description", content: "מי הגיע היום, באיזו שעה, וייצוא הרשימה לקובץ." },
+      { property: "og:description", content: "מי הגיע, באיזו שעה, וייצוא הרשימה לקובץ." },
     ],
   }),
   component: AdminPage,
 });
 
 function AdminPage() {
+  const [mode, setMode] = useState<"day" | "all">("day");
   const [day, setDay] = useState(todayInIsrael());
   const { data: me, isLoading: meLoading } = useQuery(meQueryOptions());
-  const { data: rows = [], isLoading } = useQuery({
+  const isAdmin = !!me?.isAdmin;
+
+  const dayQuery = useQuery({
     ...dayAttendanceQueryOptions(day),
-    enabled: !!me?.isAdmin,
+    enabled: isAdmin && mode === "day",
   });
+  const allQuery = useQuery({
+    ...allAttendanceQueryOptions(),
+    enabled: isAdmin && mode === "all",
+  });
+
+  const rows = (mode === "day" ? dayQuery.data : allQuery.data) ?? [];
+  const isLoading = mode === "day" ? dayQuery.isLoading : allQuery.isLoading;
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!me?.isAdmin) return;
+    if (!isAdmin) return;
     const channel = supabase
       .channel("attendance-live")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "attendance" },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ["day-attendance"] });
-        },
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "attendance" }, () => {
+        queryClient.invalidateQueries({ queryKey: ["day-attendance"] });
+        queryClient.invalidateQueries({ queryKey: ["all-attendance"] });
+      })
       .subscribe();
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [me?.isAdmin, queryClient]);
+  }, [isAdmin, queryClient]);
 
   function downloadCsv() {
     const csv = toCsv(rows);
@@ -60,7 +68,7 @@ function AdminPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `attendance-${day}.csv`;
+    link.download = mode === "day" ? `attendance-${day}.csv` : "attendance-all.csv";
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -73,7 +81,7 @@ function AdminPage() {
     );
   }
 
-  if (!me?.isAdmin) {
+  if (!isAdmin) {
     return (
       <AppShell>
         <h1 className="text-2xl font-black text-foreground">אין הרשאה</h1>
@@ -87,26 +95,52 @@ function AdminPage() {
   return (
     <AppShell>
       <h1 className="text-2xl font-black text-foreground">רשימת נוכחים</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{formatDate(day)}</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {mode === "day" ? formatDate(day) : "כל ההגעות, מהחדשה לישנה"}
+      </p>
 
       <div className="mt-5 flex flex-wrap items-end gap-3">
-        <div className="space-y-2">
-          <Label htmlFor="day">תאריך</Label>
-          <Input
-            id="day"
-            type="date"
-            dir="ltr"
-            value={day}
-            onChange={(e) => setDay(e.target.value || todayInIsrael())}
-            className="w-44"
-          />
+        <div className="inline-flex overflow-hidden rounded-xl border border-border">
+          <button
+            type="button"
+            onClick={() => setMode("day")}
+            className={`px-4 py-2 text-sm font-bold ${
+              mode === "day" ? "bg-primary text-primary-foreground" : "bg-card text-foreground"
+            }`}
+          >
+            לפי תאריך
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("all")}
+            className={`px-4 py-2 text-sm font-bold ${
+              mode === "all" ? "bg-primary text-primary-foreground" : "bg-card text-foreground"
+            }`}
+          >
+            כל ההגעות
+          </button>
         </div>
+
+        {mode === "day" ? (
+          <div className="space-y-2">
+            <Label htmlFor="day">תאריך</Label>
+            <Input
+              id="day"
+              type="date"
+              dir="ltr"
+              value={day}
+              onChange={(e) => setDay(e.target.value || todayInIsrael())}
+              className="w-44"
+            />
+          </div>
+        ) : null}
+
         <Button variant="outline" onClick={downloadCsv} disabled={rows.length === 0}>
           <Download className="me-2 h-4 w-4" />
           ייצוא CSV
         </Button>
         <span className="ms-auto rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-foreground">
-          {rows.length} נוכחים
+          {rows.length} {mode === "day" ? "נוכחים" : "הגעות"}
         </span>
       </div>
 
@@ -114,7 +148,7 @@ function AdminPage() {
         <p className="mt-6 text-sm text-muted-foreground">טוען…</p>
       ) : rows.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-          אף אחד לא סימן הגעה בתאריך הזה.
+          {mode === "day" ? "אף אחד לא סימן הגעה בתאריך הזה." : "עוד אין הגעות רשומות."}
         </p>
       ) : (
         <ul className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
@@ -129,8 +163,13 @@ function AdminPage() {
                   {row.email}
                 </span>
               </span>
-              <span className="text-sm font-medium text-muted-foreground" dir="ltr">
-                {formatTime(row.checked_in_at)}
+              <span className="text-end">
+                <span className="block text-sm font-medium text-card-foreground">
+                  {formatDate(row.attended_on)}
+                </span>
+                <span className="block text-xs text-muted-foreground" dir="ltr">
+                  {formatTime(row.checked_in_at)}
+                </span>
               </span>
             </li>
           ))}
