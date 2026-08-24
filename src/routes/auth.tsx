@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Eye, EyeOff, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -116,11 +117,8 @@ function AuthPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signin-password">סיסמה</Label>
-                  <Input
+                  <PasswordInput
                     id="signin-password"
-                    type="password"
-                    dir="ltr"
-                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -155,14 +153,11 @@ function AuthPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-password">סיסמה</Label>
-                  <Input
+                  <PasswordInput
                     id="signup-password"
-                    type="password"
-                    dir="ltr"
-                    minLength={6}
-                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    minLength={6}
                   />
                 </div>
                 <Button type="submit" className="h-12 w-full text-base" disabled={loading}>
