@@ -32,7 +32,7 @@ function HomePage() {
 
   const today = todayInIsrael();
   const todayRow = rows.find((r) => r.attended_on === today);
-  const thisMonth = rows.filter((r) => r.attended_on.slice(0, 7) === today.slice(0, 7)).length;
+  
 
   const mutation = useMutation({
     mutationFn: checkIn,
