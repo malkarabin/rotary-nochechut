@@ -32,7 +32,7 @@ function HomePage() {
 
   const today = todayInIsrael();
   const todayRow = rows.find((r) => r.attended_on === today);
-  const thisMonth = rows.filter((r) => r.attended_on.slice(0, 7) === today.slice(0, 7)).length;
+  
 
   const mutation = useMutation({
     mutationFn: checkIn,
@@ -75,22 +75,21 @@ function HomePage() {
         )}
       </section>
 
-      <section className="mt-6 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-border bg-card p-4">
-          <p className="text-sm text-muted-foreground">הגעות בחודש הנוכחי</p>
-          <p className="mt-1 text-3xl font-black text-card-foreground">{thisMonth}</p>
-        </div>
-        <div className="rounded-2xl border border-border bg-card p-4">
-          <p className="text-sm text-muted-foreground">סך כל ההגעות</p>
-          <p className="mt-1 text-3xl font-black text-card-foreground">{rows.length}</p>
-        </div>
+      <section className="mt-6">
+        <Link
+          to="/history"
+          className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 transition-colors hover:bg-secondary"
+        >
+          <span>
+            <span className="block text-sm text-muted-foreground">סך כל ההגעות</span>
+            <span className="mt-1 block text-3xl font-black text-card-foreground">
+              {rows.length}
+            </span>
+          </span>
+          <span className="text-sm font-bold text-primary">לצפייה בהיסטוריה ←</span>
+        </Link>
       </section>
 
-      <div className="mt-6">
-        <Button asChild variant="outline" className="h-12 w-full">
-          <Link to="/history">להיסטוריית ההגעות שלי</Link>
-        </Button>
-      </div>
     </AppShell>
   );
 }

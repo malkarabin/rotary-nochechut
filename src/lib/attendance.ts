@@ -147,7 +147,30 @@ export const dayAttendanceQueryOptions = (day: string) =>
     },
   });
 
+export const allAttendanceQueryOptions = () =>
+  queryOptions({
+    queryKey: ["all-attendance"],
+    queryFn: async () => {
+      const { data: rows, error } = await supabase
+        .from("attendance")
+        .select("*")
+        .order("checked_in_at", { ascending: false });
+      if (error) throw error;
+
+      const { data: profiles } = await supabase.from("profiles").select("*");
+      const profileById = new Map<string, Profile>();
+      for (const p of profiles ?? []) profileById.set(p.id, p as Profile);
+
+      return (rows ?? []).map((row) => ({
+        ...(row as AttendanceRow),
+        fullName: profileById.get(row.user_id)?.full_name || "—",
+        email: profileById.get(row.user_id)?.email || "",
+      }));
+    },
+  });
+
 export const personHistoryQueryOptions = (userId: string) =>
+
   queryOptions({
     queryKey: ["person-history", userId],
     queryFn: async (): Promise<AttendanceRow[]> => {
@@ -177,10 +200,13 @@ export async function setAdmin(userId: string, makeAdmin: boolean) {
   }
 }
 
-export function toCsv(rows: { fullName: string; email: string; checked_in_at: string }[]) {
-  const header = ["שם", "אימייל", "שעת הגעה"];
-  const body = rows.map((r) => [r.fullName, r.email, formatTime(r.checked_in_at)]);
+export function toCsv(
+  rows: { fullName: string; email: string; attended_on: string; checked_in_at: string }[],
+) {
+  const header = ["שם", "אימייל", "תאריך", "שעת הגעה"];
+  const body = rows.map((r) => [r.fullName, r.email, r.attended_on, formatTime(r.checked_in_at)]);
   return [header, ...body]
     .map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
     .join("\n");
 }
+
