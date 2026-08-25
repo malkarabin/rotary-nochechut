@@ -46,10 +46,6 @@ function ResetPasswordPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 6) {
-      toast.error("הסיסמה חייבת להכיל לפחות 6 תווים");
-      return;
-    }
     if (password !== confirm) {
       toast.error("הסיסמאות אינן תואמות");
       return;
@@ -83,7 +79,6 @@ function ResetPasswordPage() {
                 id="reset-password"
                 type="password"
                 dir="ltr"
-                minLength={6}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -95,7 +90,7 @@ function ResetPasswordPage() {
                 id="reset-confirm"
                 type="password"
                 dir="ltr"
-                minLength={6}
+                
                 required
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
