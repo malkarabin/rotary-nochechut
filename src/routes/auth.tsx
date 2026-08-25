@@ -1,14 +1,19 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { hasActiveSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/auth")({
+  ssr: false,
+  beforeLoad: async () => {
+    if (await hasActiveSession()) throw redirect({ to: "/home", replace: true });
+  },
   head: () => ({
     meta: [
       { title: "התחברות והרשמה — נוכחות" },
@@ -71,9 +76,10 @@ function AuthPage() {
   const [forgotLoading, setForgotLoading] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/home", replace: true });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) navigate({ to: "/home", replace: true });
     });
+    return () => sub.subscription.unsubscribe();
   }, [navigate]);
 
   async function handleSignIn(e: React.FormEvent) {

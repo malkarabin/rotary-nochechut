@@ -1,11 +1,16 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ClipboardList, History } from "lucide-react";
 import { useEffect } from "react";
 import { meQueryOptions } from "@/lib/attendance";
+import { hasActiveSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
+  ssr: false,
+  beforeLoad: async () => {
+    if (await hasActiveSession()) throw redirect({ to: "/home", replace: true });
+  },
   head: () => ({
     meta: [
       { title: "נוכחות — רישום הגעה בלחיצה אחת" },
