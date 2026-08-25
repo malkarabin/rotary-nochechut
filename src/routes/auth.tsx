@@ -130,6 +130,17 @@ function AuthPage() {
     navigate({ to: "/home", replace: true });
   }
 
+  async function handleExit() {
+    await supabase.auth.signOut({ scope: "global" });
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    } catch {
+      /* ignore */
+    }
+    window.location.replace("/");
+  }
+
   async function handleForgot(e: React.FormEvent) {
     e.preventDefault();
     setForgotLoading(true);
@@ -154,7 +165,7 @@ function AuthPage() {
           <h1 className="text-3xl font-black text-foreground">נוכחות</h1>
           <button
             type="button"
-            onClick={() => navigate({ to: "/" })}
+            onClick={handleExit}
             className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             aria-label="צא"
           >
@@ -283,7 +294,6 @@ function AuthPage() {
                         id="signup-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        minLength={6}
                       />
                     </div>
                     <Button

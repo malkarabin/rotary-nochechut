@@ -47,9 +47,10 @@ function HomePage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-black text-foreground">
-        שלום{me?.fullName ? ` ${me.fullName}` : ""} 👋
-      </h1>
+      <h1 className="text-2xl font-black text-foreground">נוכחות</h1>
+      {me?.fullName ? (
+        <p className="mt-1 text-lg font-bold text-foreground">{me.fullName}</p>
+      ) : null}
       <p className="mt-1 text-sm text-muted-foreground">{formatDate(today)}</p>
 
       <section className="mt-6 rounded-3xl border border-border bg-card p-6 text-center shadow-sm">
