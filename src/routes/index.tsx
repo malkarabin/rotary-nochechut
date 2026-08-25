@@ -30,9 +30,6 @@ function Landing() {
     <main className="min-h-screen bg-background">
       <section className="mx-auto flex max-w-3xl flex-col gap-10 px-5 pt-16 pb-20">
         <div className="space-y-5">
-          <span className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
-            שלב 1 · נוכחות יומית
-          </span>
           <h1 className="text-4xl leading-tight font-black tracking-tight text-foreground sm:text-5xl">
             נוכחות בלחיצה אחת.
             <br />
