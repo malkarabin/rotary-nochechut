@@ -90,7 +90,7 @@ function ResetPasswordPage() {
                 id="reset-confirm"
                 type="password"
                 dir="ltr"
-                minLength={6}
+                
                 required
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
