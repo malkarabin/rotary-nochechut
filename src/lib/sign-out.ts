@@ -6,27 +6,11 @@ import { supabase } from "@/integrations/supabase/client";
  * Ends with a hard navigation so no React/Query state survives in memory.
  */
 export async function hardSignOut(redirectTo = "/auth") {
-  // Never let a slow mobile connection keep the exit button waiting forever.
-  const withTimeout = async (work: Promise<unknown>, milliseconds = 2500) => {
-    await Promise.race([
-      work,
-      new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds)),
-    ]);
-  };
+  // Start the SDK logout, but never let network or preview-session syncing
+  // delay the visible exit. Local storage is cleared synchronously below.
+  const sdkSignOut = supabase.auth.signOut({ scope: "global" }).catch(() => undefined);
 
-  // 1. Revoke on the server, while guaranteeing the local exit can continue.
-  try {
-    await withTimeout(supabase.auth.signOut({ scope: "global" }));
-  } catch {
-    /* offline or already signed out */
-  }
-  try {
-    await withTimeout(supabase.auth.signOut({ scope: "local" }), 1000);
-  } catch {
-    /* ignore */
-  }
-
-  // 2. Web storage (auth tokens live here on mobile browsers / PWAs).
+  // 1. Web storage (auth tokens live here on mobile browsers / PWAs).
   try {
     window.localStorage.clear();
   } catch {
@@ -38,7 +22,7 @@ export async function hardSignOut(redirectTo = "/auth") {
     /* ignore */
   }
 
-  // 3. Cookies for this origin (SSR cookie-based sessions).
+  // 2. Cookies for this origin (SSR cookie-based sessions).
   try {
     for (const cookie of document.cookie.split(";")) {
       const name = cookie.split("=")[0]?.trim();
@@ -52,14 +36,15 @@ export async function hardSignOut(redirectTo = "/auth") {
     /* ignore */
   }
 
-  // 4. IndexedDB (Supabase/PWA offline stores).
-  try {
-    const idb = window.indexedDB as IDBFactory & {
-      databases?: () => Promise<{ name?: string }[]>;
-    };
-    const dbs = (await idb.databases?.()) ?? [];
-    await withTimeout(
-      Promise.all(
+  // 3. Best-effort device cleanup runs in parallel and gets at most a brief
+  // moment to finish. The user should never wait on IndexedDB or network I/O.
+  const deviceCleanup = Promise.allSettled([
+    (async () => {
+      const idb = window.indexedDB as IDBFactory & {
+        databases?: () => Promise<{ name?: string }[]>;
+      };
+      const dbs = (await idb.databases?.()) ?? [];
+      await Promise.all(
         dbs.map(
           (db) =>
             new Promise<void>((resolve) => {
@@ -68,31 +53,25 @@ export async function hardSignOut(redirectTo = "/auth") {
               req.onsuccess = req.onerror = req.onblocked = () => resolve();
             }),
         ),
-      ),
-      1000,
-    );
-  } catch {
-    /* ignore */
-  }
-
-  // 5. Cache Storage + service workers (installed mobile app shell).
-  try {
-    if ("caches" in window) {
+      );
+    })(),
+    (async () => {
+      if (!("caches" in window)) return;
       const keys = await caches.keys();
-      await withTimeout(Promise.all(keys.map((key) => caches.delete(key))), 1000);
-    }
-  } catch {
-    /* ignore */
-  }
-  try {
-    if ("serviceWorker" in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await withTimeout(Promise.all(regs.map((reg) => reg.unregister())), 1000);
-    }
-  } catch {
-    /* ignore */
-  }
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    })(),
+    (async () => {
+      if (!("serviceWorker" in navigator)) return;
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    })(),
+  ]);
 
-  // 6. Hard reload so no in-memory state (router, query cache) survives.
+  await Promise.race([
+    Promise.allSettled([sdkSignOut, deviceCleanup]),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 200)),
+  ]);
+
+  // 4. Hard reload so no in-memory state (router, query cache) survives.
   window.location.replace(redirectTo);
 }
