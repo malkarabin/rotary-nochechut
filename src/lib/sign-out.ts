@@ -6,14 +6,22 @@ import { supabase } from "@/integrations/supabase/client";
  * Ends with a hard navigation so no React/Query state survives in memory.
  */
 export async function hardSignOut(redirectTo = "/auth") {
-  // 1. Revoke on the server (all devices), then locally as a fallback.
+  // Never let a slow mobile connection keep the exit button waiting forever.
+  const withTimeout = async (work: Promise<unknown>, milliseconds = 2500) => {
+    await Promise.race([
+      work,
+      new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds)),
+    ]);
+  };
+
+  // 1. Revoke on the server, while guaranteeing the local exit can continue.
   try {
-    await supabase.auth.signOut({ scope: "global" });
+    await withTimeout(supabase.auth.signOut({ scope: "global" }));
   } catch {
     /* offline or already signed out */
   }
   try {
-    await supabase.auth.signOut({ scope: "local" });
+    await withTimeout(supabase.auth.signOut({ scope: "local" }), 1000);
   } catch {
     /* ignore */
   }
@@ -50,15 +58,18 @@ export async function hardSignOut(redirectTo = "/auth") {
       databases?: () => Promise<{ name?: string }[]>;
     };
     const dbs = (await idb.databases?.()) ?? [];
-    await Promise.all(
-      dbs.map(
-        (db) =>
-          new Promise<void>((resolve) => {
-            if (!db.name) return resolve();
-            const req = window.indexedDB.deleteDatabase(db.name);
-            req.onsuccess = req.onerror = req.onblocked = () => resolve();
-          }),
+    await withTimeout(
+      Promise.all(
+        dbs.map(
+          (db) =>
+            new Promise<void>((resolve) => {
+              if (!db.name) return resolve();
+              const req = window.indexedDB.deleteDatabase(db.name);
+              req.onsuccess = req.onerror = req.onblocked = () => resolve();
+            }),
+        ),
       ),
+      1000,
     );
   } catch {
     /* ignore */
@@ -68,7 +79,7 @@ export async function hardSignOut(redirectTo = "/auth") {
   try {
     if ("caches" in window) {
       const keys = await caches.keys();
-      await Promise.all(keys.map((key) => caches.delete(key)));
+      await withTimeout(Promise.all(keys.map((key) => caches.delete(key))), 1000);
     }
   } catch {
     /* ignore */
@@ -76,7 +87,7 @@ export async function hardSignOut(redirectTo = "/auth") {
   try {
     if ("serviceWorker" in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((reg) => reg.unregister()));
+      await withTimeout(Promise.all(regs.map((reg) => reg.unregister())), 1000);
     }
   } catch {
     /* ignore */
