@@ -13,7 +13,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await hardSignOut("/auth");
+    await hardSignOut("/");
   }
 
   const linkClass =

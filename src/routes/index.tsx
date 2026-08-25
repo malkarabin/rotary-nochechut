@@ -1,6 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ClipboardList, History } from "lucide-react";
+import { useEffect } from "react";
 import { meQueryOptions } from "@/lib/attendance";
 import { Button } from "@/components/ui/button";
 
@@ -25,6 +26,15 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const { data: me, isLoading } = useQuery(meQueryOptions());
+  const navigate = useNavigate({ from: "/" });
+
+  useEffect(() => {
+    if (me) navigate({ to: "/home", replace: true });
+  }, [me, navigate]);
+
+  if (isLoading || me) {
+    return <main className="min-h-screen bg-background" aria-busy="true" />;
+  }
 
   return (
     <main className="min-h-screen bg-background">
@@ -41,17 +51,9 @@ function Landing() {
             תמיד.
           </p>
           <div className="flex flex-wrap gap-3">
-            {isLoading ? null : me ? (
-              <Button asChild size="lg" className="h-14 px-8 text-base">
-                <Link to="/home">כניסה לאזור האישי</Link>
-              </Button>
-            ) : (
-              <>
-                <Button asChild size="lg" className="h-14 px-8 text-base">
-                  <Link to="/auth">הרשמה / התחברות</Link>
-                </Button>
-              </>
-            )}
+            <Button asChild size="lg" className="h-14 px-8 text-base">
+              <Link to="/auth">הרשמה / התחברות</Link>
+            </Button>
           </div>
         </div>
 
