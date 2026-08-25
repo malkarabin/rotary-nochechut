@@ -131,14 +131,8 @@ function AuthPage() {
   }
 
   async function handleExit() {
-    await supabase.auth.signOut({ scope: "global" });
-    try {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-    } catch {
-      /* ignore */
-    }
-    window.location.replace("/");
+    const { hardSignOut } = await import("@/lib/sign-out");
+    await hardSignOut("/");
   }
 
   async function handleForgot(e: React.FormEvent) {
