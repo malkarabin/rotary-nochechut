@@ -34,8 +34,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link to="/history" className={linkClass} activeProps={{ className: activeClass }}>
               היסטוריה
             </Link>
+            <Link to="/startups" className={linkClass} activeProps={{ className: activeClass }}>
+              סטארטפים
+            </Link>
             {me?.isAdmin ? (
-              <>
+              <span className="flex items-center gap-1 rounded-xl border border-border bg-accent/50 px-1.5 py-1">
+                <span className="px-1 text-xs font-bold text-muted-foreground">אדמין:</span>
                 <Link to="/admin" className={linkClass} activeProps={{ className: activeClass }}>
                   נוכחים
                 </Link>
@@ -46,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 >
                   נרשמים
                 </Link>
-              </>
+              </span>
             ) : null}
             <Button variant="ghost" size="icon" onClick={signOut} aria-label="התנתקות">
               <LogOut className="h-4 w-4" />
