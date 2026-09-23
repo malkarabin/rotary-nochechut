@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 function AdminPage() {
   const [mode, setMode] = useState<"day" | "all">("day");
   const [day, setDay] = useState(todayInIsrael());
+  const [nameFilter, setNameFilter] = useState("");
   const { data: me, isLoading: meLoading } = useQuery(meQueryOptions());
   const isAdmin = !!me?.isAdmin;
 
@@ -45,6 +46,13 @@ function AdminPage() {
   });
 
   const rows = (mode === "day" ? dayQuery.data : allQuery.data) ?? [];
+  const normalizedFilter = nameFilter.trim().toLocaleLowerCase("he");
+  const filteredRows = normalizedFilter
+    ? rows.filter((row) => row.fullName.toLocaleLowerCase("he").startsWith(normalizedFilter))
+    : rows;
+  const nameOptions = Array.from(new Set(rows.map((row) => row.fullName))).sort((a, b) =>
+    a.localeCompare(b, "he"),
+  );
   const isLoading = mode === "day" ? dayQuery.isLoading : allQuery.isLoading;
   const queryClient = useQueryClient();
 
@@ -63,7 +71,7 @@ function AdminPage() {
   }, [isAdmin, queryClient]);
 
   function downloadCsv() {
-    const csv = toCsv(rows);
+    const csv = toCsv(filteredRows);
     const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -135,24 +143,49 @@ function AdminPage() {
           </div>
         ) : null}
 
-        <Button variant="outline" onClick={downloadCsv} disabled={rows.length === 0}>
+        <div className="min-w-52 flex-1 space-y-2">
+          <Label htmlFor="attendance-name">לפי שם</Label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="attendance-name"
+              list="attendance-names"
+              value={nameFilter}
+              onChange={(event) => setNameFilter(event.target.value)}
+              placeholder="הקלדת תחילת השם"
+              autoComplete="off"
+              className="pe-9"
+            />
+            <datalist id="attendance-names">
+              {nameOptions.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </div>
+        </div>
+
+        <Button variant="outline" onClick={downloadCsv} disabled={filteredRows.length === 0}>
           <Download className="me-2 h-4 w-4" />
           ייצוא CSV
         </Button>
         <span className="ms-auto rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-foreground">
-          {rows.length} {mode === "day" ? "נוכחים" : "הגעות"}
+          {filteredRows.length} {mode === "day" ? "נוכחים" : "הגעות"}
         </span>
       </div>
 
       {isLoading ? (
         <p className="mt-6 text-sm text-muted-foreground">טוען…</p>
-      ) : rows.length === 0 ? (
+      ) : filteredRows.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-          {mode === "day" ? "אף אחד לא סימן הגעה בתאריך הזה." : "עוד אין הגעות רשומות."}
+          {nameFilter.trim()
+            ? "לא נמצאו תוצאות לשם הזה."
+            : mode === "day"
+              ? "אף אחד לא סימן הגעה בתאריך הזה."
+              : "עוד אין הגעות רשומות."}
         </p>
       ) : (
         <ul className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-          {rows.map((row, index) => (
+          {filteredRows.map((row, index) => (
             <li key={row.id} className="flex items-center gap-3 px-4 py-3">
               <span className="w-6 text-sm text-muted-foreground">{index + 1}</span>
               <span className="min-w-0 flex-1">
