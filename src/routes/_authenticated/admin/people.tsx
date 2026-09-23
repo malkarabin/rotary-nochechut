@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   formatDate,
   formatTime,
@@ -36,7 +38,14 @@ function PeoplePage() {
     enabled: !!me?.isAdmin,
   });
   const [openId, setOpenId] = useState<string | null>(null);
+  const [nameFilter, setNameFilter] = useState("");
   const queryClient = useQueryClient();
+  const normalizedFilter = nameFilter.trim().toLocaleLowerCase("he");
+  const filteredPeople = normalizedFilter
+    ? people.filter((person) =>
+        (person.full_name || "").toLocaleLowerCase("he").startsWith(normalizedFilter),
+      )
+    : people;
 
   const roleMutation = useMutation({
     mutationFn: ({ userId, makeAdmin }: { userId: string; makeAdmin: boolean }) =>
@@ -70,11 +79,36 @@ function PeoplePage() {
       <h1 className="text-2xl font-black text-foreground">נרשמים</h1>
       <p className="mt-1 text-sm text-muted-foreground">{people.length} נרשמים במערכת</p>
 
+      <div className="mt-5 max-w-sm space-y-2">
+        <Label htmlFor="people-name">לפי שם</Label>
+        <div className="relative">
+          <Search className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="people-name"
+            list="people-names"
+            value={nameFilter}
+            onChange={(event) => setNameFilter(event.target.value)}
+            placeholder="הקלדת תחילת השם"
+            autoComplete="off"
+            className="pe-9"
+          />
+          <datalist id="people-names">
+            {people.map((person) => (
+              <option key={person.id} value={person.full_name || ""} />
+            ))}
+          </datalist>
+        </div>
+      </div>
+
       {isLoading ? (
         <p className="mt-6 text-sm text-muted-foreground">טוען…</p>
+      ) : filteredPeople.length === 0 ? (
+        <p className="mt-6 rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+          לא נמצאו נרשמים בשם הזה.
+        </p>
       ) : (
         <ul className="mt-6 space-y-3">
-          {people.map((person) => (
+          {filteredPeople.map((person) => (
             <li key={person.id} className="rounded-2xl border border-border bg-card p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="min-w-0 flex-1">

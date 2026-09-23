@@ -19,6 +19,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const linkClass =
     "rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground";
   const activeClass = "bg-primary text-primary-foreground hover:bg-primary";
+  const groupClass =
+    "flex items-center gap-1 rounded-xl border border-border bg-accent/50 px-1.5 py-1";
 
   return (
     <div className="min-h-screen bg-background">
@@ -27,19 +29,28 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/home" className="me-auto text-lg font-black text-foreground">
             נוכחות
           </Link>
-          <nav className="flex items-center gap-1">
-            <Link to="/home" className={linkClass} activeProps={{ className: activeClass }}>
-              הגעתי
-            </Link>
-            <Link to="/history" className={linkClass} activeProps={{ className: activeClass }}>
-              היסטוריה
-            </Link>
-            <Link to="/startups" className={linkClass} activeProps={{ className: activeClass }}>
+          <nav className="flex flex-wrap items-center justify-end gap-1">
+            <span className={groupClass}>
+              <span className="px-1 text-base font-black text-foreground">אישי:</span>
+              <Link to="/home" className={linkClass} activeProps={{ className: activeClass }}>
+                הגעתי
+              </Link>
+              <Link to="/history" className={linkClass} activeProps={{ className: activeClass }}>
+                היסטוריה
+              </Link>
+            </span>
+            <Link
+              to="/startups"
+              className={linkClass}
+              activeProps={{
+                className: "bg-startup text-startup-foreground hover:bg-startup hover:text-startup-foreground",
+              }}
+            >
               סטארטפים
             </Link>
             {me?.isAdmin ? (
-              <span className="flex items-center gap-1 rounded-xl border border-border bg-accent/50 px-1.5 py-1">
-                <span className="px-1 text-xs font-bold text-muted-foreground">אדמין:</span>
+              <span className={groupClass}>
+                <span className="px-1 text-base font-black text-foreground">אדמין:</span>
                 <Link to="/admin" className={linkClass} activeProps={{ className: activeClass }}>
                   נוכחים
                 </Link>
