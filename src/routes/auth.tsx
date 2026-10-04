@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import rotaryLogo from "@/assets/rotary-logo.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -162,7 +163,10 @@ function AuthPage() {
     <main className="relative flex min-h-screen items-center justify-center bg-background px-5 py-12">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-3xl font-black text-foreground">נוכחות</h1>
+          <div className="flex items-center gap-3">
+            <img src={rotaryLogo.url} alt="Rotary Club of Afeq AvivTEK" className="h-12 w-12" />
+            <h1 className="text-3xl font-black text-foreground">נוכחות</h1>
+          </div>
           <button
             type="button"
             onClick={handleExit}
