@@ -4,6 +4,7 @@ import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { meQueryOptions } from "@/lib/attendance";
 import { hardSignOut } from "@/lib/sign-out";
+import rotaryLogo from "@/assets/rotary-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -26,8 +27,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 px-4 py-3">
-          <Link to="/home" className="me-auto text-lg font-black text-foreground">
-            נוכחות
+          <Link to="/home" className="me-auto flex items-center gap-2">
+            <img src={rotaryLogo.url} alt="Rotary Club of Afeq AvivTEK" className="h-9 w-9" />
+            <span className="text-lg font-black text-foreground">נוכחות</span>
           </Link>
           <nav className="flex flex-wrap items-center justify-end gap-1">
             <span className={groupClass}>

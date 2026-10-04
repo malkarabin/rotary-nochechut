@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { meQueryOptions } from "@/lib/attendance";
 import { hasActiveSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
+import rotaryLogo from "@/assets/rotary-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   ssr: false,
