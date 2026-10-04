@@ -46,6 +46,7 @@ function Landing() {
     <main className="min-h-screen bg-background">
       <section className="mx-auto flex max-w-3xl flex-col gap-10 px-5 pt-16 pb-20">
         <div className="space-y-5">
+          <img src={rotaryLogo.url} alt="Rotary Club of Afeq AvivTEK" className="h-24 w-24" />
           <h1 className="text-4xl leading-tight font-black tracking-tight text-foreground sm:text-5xl">
             נוכחות בלחיצה אחת.
             <br />
