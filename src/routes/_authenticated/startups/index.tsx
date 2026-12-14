@@ -141,12 +141,18 @@ function StartupsPage() {
               <Link
                 to="/startups/$id"
                 params={{ id: s.id }}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-startup"
+                className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-startup sm:flex-row sm:items-center sm:gap-6"
               >
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold text-card-foreground">{s.name}</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-muted-foreground">תחום</span>
                   <span className="block truncate text-sm text-foreground">{s.field || "—"}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-muted-foreground">מציגים</span>
+                  <span className="block truncate text-sm text-foreground">
                     {s.presenters || "—"}
                   </span>
                 </span>
