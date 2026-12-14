@@ -50,11 +50,47 @@ function StartupPage() {
         <StartupForm id={isNew ? null : id} initial={startup ?? emptyStartup()} onDone={() => setEditing(false)} />
       ) : startup ? (
         <>
-          <StartupView startup={startup} canEdit={canEdit} onEdit={() => setEditing(true)} />
+          <StartupView startup={startup} id={id} canEdit={canEdit} onEdit={() => setEditing(true)} />
           <Ratings startupId={id} userId={me?.userId ?? ""} />
         </>
       ) : null}
     </AppShell>
+  );
+}
+
+function DeleteStartupButton({ id, className }: { id: string; className?: string }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const del = useMutation({
+    mutationFn: () => deleteStartup(id),
+    onSuccess: () => {
+      toast.success("נמחק");
+      qc.invalidateQueries({ queryKey: ["startups"] });
+      navigate({ to: "/startups" });
+    },
+    onError: (e: Error) => toast.error("המחיקה נכשלה", { description: e.message }),
+  });
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant="destructive" className={className} disabled={del.isPending}>
+          <Trash2 className="size-4" /> מחיקת סטארטאפ
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent dir="rtl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>למחוק את הסטארטאפ?</AlertDialogTitle>
+          <AlertDialogDescription>הסטארטאפ וכל הדירוגים וההערות שלו יימחקו לצמיתות. אי אפשר לבטל את הפעולה.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="gap-2">
+          <AlertDialogCancel>ביטול</AlertDialogCancel>
+          <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => del.mutate()}>
+            כן, למחוק
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -76,12 +112,17 @@ function ExtLink({ url, label }: { url: string; label: string }) {
   );
 }
 
-function StartupView({ startup, canEdit, onEdit }: { startup: StartupInput; canEdit: boolean; onEdit: () => void }) {
+function StartupView({ startup, id, canEdit, onEdit }: { startup: StartupInput; id: string; canEdit: boolean; onEdit: () => void }) {
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="me-auto text-2xl font-black text-card-foreground">{startup.name}</h1>
-        {canEdit ? <Button variant="outline" size="sm" onClick={onEdit}>עריכה</Button> : null}
+        {canEdit ? (
+          <>
+            <Button variant="outline" size="sm" onClick={onEdit}>עריכה</Button>
+            <DeleteStartupButton id={id} />
+          </>
+        ) : null}
       </div>
       <dl className="mt-4 space-y-3 text-sm">
         {DESCRIPTION_FIELDS.slice(1).map((f) => (
@@ -131,16 +172,6 @@ function StartupForm({ id, initial, onDone }: { id: string | null; initial: Star
     },
     onError: (e: Error) => toast.error("השמירה נכשלה", { description: e.message }),
   });
-  const del = useMutation({
-    mutationFn: () => deleteStartup(id!),
-    onSuccess: () => {
-      toast.success("נמחק");
-      qc.invalidateQueries({ queryKey: ["startups"] });
-      navigate({ to: "/startups" });
-    },
-    onError: (e: Error) => toast.error("המחיקה נכשלה", { description: e.message }),
-  });
-
   return (
     <form
       className="space-y-4 rounded-2xl border border-border bg-card p-5"
@@ -179,27 +210,7 @@ function StartupForm({ id, initial, onDone }: { id: string | null; initial: Star
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={save.isPending}>שמירה</Button>
         {id ? <Button type="button" variant="ghost" onClick={onDone}>ביטול</Button> : null}
-        {id ? (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button type="button" variant="destructive" className="ms-auto" disabled={del.isPending}>
-                <Trash2 className="size-4" /> מחיקת סטארטאפ
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent dir="rtl">
-              <AlertDialogHeader>
-                <AlertDialogTitle>למחוק את הסטארטאפ?</AlertDialogTitle>
-                <AlertDialogDescription>הסטארטאפ וכל הדירוגים וההערות שלו יימחקו לצמיתות. אי אפשר לבטל את הפעולה.</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter className="gap-2">
-                <AlertDialogCancel>ביטול</AlertDialogCancel>
-                <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => del.mutate()}>
-                  כן, למחוק
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        ) : null}
+        {id ? <DeleteStartupButton id={id} className="ms-auto" /> : null}
       </div>
     </form>
   );
