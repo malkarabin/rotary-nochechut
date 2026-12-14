@@ -23,7 +23,6 @@ import { meQueryOptions } from "@/lib/attendance";
 import {
   DESCRIPTION_FIELDS,
   INTEREST_LABEL,
-  average,
   deleteStartup,
   emptyStartup,
   ratingsQueryOptions,
@@ -424,8 +423,6 @@ function Ratings({ startupId, userId }: { startupId: string; userId: string }) {
     },
     onError: (e: Error) => toast.error("שמירת הדירוג נכשלה", { description: e.message }),
   });
-  const count = (i: Interest) => ratings.filter((r) => r.interest === i).length;
-
   return (
     <>
       <section className="mt-6 space-y-4 rounded-2xl border border-startup/40 bg-card p-5">
@@ -477,32 +474,16 @@ function Ratings({ startupId, userId }: { startupId: string; userId: string }) {
         <h2 className="text-xl font-black text-card-foreground">
           דירוגי החברים ({ratings.length})
         </h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          {SCORE_FIELDS.map((f) => (
-            <div key={f.key} className="rounded-xl bg-accent/50 p-3">
-              <div className="text-xs text-muted-foreground">{f.label}</div>
-              <div className="text-lg font-black">
-                {average(ratings.map((r) => r[f.key])) ?? "—"}
-              </div>
-            </div>
-          ))}
-          <div className="rounded-xl bg-accent/50 p-3">
-            <div className="text-xs text-muted-foreground">מעניין</div>
-            <div className="text-sm font-bold">
-              כן {count("yes")} · אולי {count("maybe")} · לא {count("no")}
-            </div>
-          </div>
-        </div>
         {ratings.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">עדיין אין דירוגים.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-border">
+          <ul className="mt-3 divide-y divide-border">
             {ratings.map((r) => (
               <li key={r.id} className="py-3 text-sm">
                 <div className="font-bold">{r.raterName}</div>
                 <div className="text-xs text-muted-foreground">
-                  מצגת {r.presentation_quality ?? "—"} · הצגה {r.pitch_quality ?? "—"} · רושם{" "}
-                  {r.overall_impression ?? "—"} · מעניין{" "}
+                  מצגת: {r.presentation_quality ?? "—"} · הצגה: {r.pitch_quality ?? "—"} · רושם:{" "}
+                  {r.overall_impression ?? "—"} · מעניין:{" "}
                   {r.interest ? INTEREST_LABEL[r.interest] : "—"}
                 </div>
                 {r.notes ? <p className="mt-1 whitespace-pre-wrap">{r.notes}</p> : null}
