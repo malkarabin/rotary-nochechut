@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, ClipboardList, History } from "lucide-react";
+import { CheckCircle2, ClipboardList, History, Rocket } from "lucide-react";
 import { useEffect } from "react";
 import { meQueryOptions } from "@/lib/attendance";
 import { hasActiveSession } from "@/lib/session";
@@ -14,16 +14,20 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "נוכחות — רישום הגעה בלחיצה אחת" },
+      { title: "נוכחות ודירוג סטארטאפים — רישום הגעה בלחיצה אחת" },
       {
         name: "description",
         content:
-          "נרשמים מסמנים הגעתי, האדמין רואה את רשימת הנוכחים בזמן אמת, וכל אחד רואה את היסטוריית ההגעות שלו.",
+          "נרשמים מסמנים הגעתי, האדמין רואה את רשימת הנוכחים בזמן אמת, ובלשונית הסטארטאפים אפשר לעיין בסטארטאפים שהוצגו במועדון ולדרג אותם.",
       },
-      { property: "og:title", content: "נוכחות — רישום הגעה בלחיצה אחת" },
+      {
+        property: "og:title",
+        content: "נוכחות ודירוג סטארטאפים — רישום הגעה בלחיצה אחת",
+      },
       {
         property: "og:description",
-        content: "רישום נוכחות פשוט לקבוצות: הגעתי בלחיצה, רשימה לאדמין והיסטוריה אישית.",
+        content:
+          "הגעתי בלחיצה אחת, רשימה לאדמין, היסטוריה אישית — ומעקב ודירוג של הסטארטאפים שהוצגו במועדון.",
       },
     ],
   }),
@@ -50,12 +54,14 @@ function Landing() {
           <h1 className="text-4xl leading-tight font-black tracking-tight text-foreground sm:text-5xl">
             נוכחות בלחיצה אחת.
             <br />
-            <span className="text-primary">בלי טפסים, בלי רשימות בנייר.</span>
+            <span className="text-primary">מעקב ודירוג סטארטאפים.</span>
           </h1>
           <p className="max-w-xl text-lg text-muted-foreground">
-            כל מי שנרשם לוחץ על <strong className="text-foreground">הגעתי</strong> ומצטרף
-            לרשימת הנוכחות של היום. שעת ההגעה נקבעת לפי שעון השרת, וההיסטוריה האישית זמינה
-            תמיד.
+            לוחצים על <strong className="text-foreground">הגעתי</strong> ושעת ההגעה נרשמת.
+          </p>
+          <p className="max-w-xl text-lg text-muted-foreground">
+            בלשונית <strong className="text-foreground">סטארטאפים</strong> מרוכזים הסטארטאפים
+            שהוצגו במועדון — אפשר לעיין בפרטיהם ולדרג אותם.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg" className="h-14 px-8 text-base">
@@ -64,7 +70,7 @@ function Landing() {
           </div>
         </div>
 
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {[
             {
               icon: CheckCircle2,
@@ -80,6 +86,11 @@ function Landing() {
               icon: History,
               title: "היסטוריה אישית",
               text: "כל נרשם רואה את ההגעות שלו וסיכום חודשי.",
+            },
+            {
+              icon: Rocket,
+              title: "סטארטאפים",
+              text: "פרטי כל סטארטאפ שהוצג, דירוגי החברים וההערות שלהם.",
             },
           ].map((item) => (
             <li key={item.title} className="rounded-2xl border border-border bg-card p-5">
