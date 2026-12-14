@@ -115,6 +115,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           customers_details: string
+          field: string | null
           go_to_market: string
           has_customers: boolean | null
           id: string
@@ -135,6 +136,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customers_details?: string
+          field?: string | null
           go_to_market?: string
           has_customers?: boolean | null
           id?: string
@@ -154,6 +156,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customers_details?: string
+          field?: string | null
           go_to_market?: string
           has_customers?: boolean | null
           id?: string

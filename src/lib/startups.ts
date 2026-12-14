@@ -14,6 +14,7 @@ export const DESCRIPTION_FIELDS: { key: keyof StartupInput; label: string; long?
   { key: "name", label: "שם הסטארטאפ" },
   { key: "presenters", label: "שם המציג/ים" },
   { key: "owners", label: "שמות השותפים / בעלים" },
+  { key: "field", label: "תחום" },
   { key: "problem", label: "מה הבעיה שהוא בא לפתור", long: true },
   { key: "solution", label: "מה הפתרון המוצע", long: true },
   { key: "market", label: "השוק", long: true },
@@ -26,6 +27,7 @@ export const emptyStartup = (): StartupInput => ({
   name: "",
   presenters: "",
   owners: "",
+  field: "",
   problem: "",
   solution: "",
   market: "",
@@ -61,7 +63,7 @@ export const startupsQueryOptions = () =>
     queryKey: ["startups"],
     queryFn: async () => {
       const [{ data, error }, { data: ratings, error: rErr }] = await Promise.all([
-        supabase.from("startups").select("id, name, presenters").order("name"),
+        supabase.from("startups").select("id, name, presenters, field").order("name"),
         supabase.from("startup_ratings").select("startup_id, overall_impression"),
       ]);
       if (error) throw error;

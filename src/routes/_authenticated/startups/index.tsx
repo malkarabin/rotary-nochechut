@@ -139,6 +139,7 @@ function StartupsPage() {
               >
                 <span className="min-w-0">
                   <span className="block truncate font-bold text-card-foreground">{s.name}</span>
+                  <span className="block truncate text-sm text-foreground">{s.field || "—"}</span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {s.presenters || "—"}
                   </span>

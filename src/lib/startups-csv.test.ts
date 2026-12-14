@@ -11,6 +11,7 @@ const startup: Startup = {
   name: "סטארטאפ לדוגמה",
   presenters: "דנה כהן",
   owners: "דנה ודני",
+  field: "פינטech",
   problem: "בעיה",
   solution: "פתרון",
   market: "שוק",
@@ -57,6 +58,7 @@ describe("ייצוא סטארטאפים ל-CSV", () => {
     expect(csv).toContain('"8","9","10","אולי"');
     expect(csv).toContain('"הערה עם ""מרכאות"""');
     expect(csv).toContain('"כן","שני לקוחות"');
+    expect(csv).toContain('"דנה ודני","פינטech","בעיה"');
   });
 
   it("מייצא גם סטארטאפ ללא דירוגים", () => {
