@@ -1,7 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink, Trash2 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -176,8 +180,25 @@ function StartupForm({ id, initial, onDone }: { id: string | null; initial: Star
         <Button type="submit" disabled={save.isPending}>שמירה</Button>
         {id ? <Button type="button" variant="ghost" onClick={onDone}>ביטול</Button> : null}
         {id ? (
-          <Button type="button" variant="ghost" className="ms-auto text-destructive" disabled={del.isPending}
-            onClick={() => { if (confirm("למחוק את הסטארטאפ וכל הדירוגים שלו?")) del.mutate(); }}>מחיקה</Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button type="button" variant="destructive" className="ms-auto" disabled={del.isPending}>
+                <Trash2 className="size-4" /> מחיקת סטארטאפ
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent dir="rtl">
+              <AlertDialogHeader>
+                <AlertDialogTitle>למחוק את הסטארטאפ?</AlertDialogTitle>
+                <AlertDialogDescription>הסטארטאפ וכל הדירוגים וההערות שלו יימחקו לצמיתות. אי אפשר לבטל את הפעולה.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter className="gap-2">
+                <AlertDialogCancel>ביטול</AlertDialogCancel>
+                <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => del.mutate()}>
+                  כן, למחוק
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         ) : null}
       </div>
     </form>
