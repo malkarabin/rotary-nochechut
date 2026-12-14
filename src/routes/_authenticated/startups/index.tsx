@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ArrowRight, Download, FileDown, Plus, Search } from "lucide-react";
+import { ArrowRight, ChevronDown, Download, FileDown, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { meQueryOptions } from "@/lib/attendance";
 import { deliverFile } from "@/lib/download";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/startups/")({
   component: StartupsPage,
 });
 
-type SortKey = "name" | "field" | "ratingDesc" | "ratingAsc";
+type SortKey = "none" | "field" | "ratingDesc" | "ratingAsc";
 
 const ROW_GRID =
   "grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_5rem] sm:items-center sm:gap-6";
@@ -38,13 +39,77 @@ function compareByName(a: { name: string }, b: { name: string }) {
   return a.name.localeCompare(b.name, "he");
 }
 
+function splitNames(value: string | null | undefined) {
+  return (value ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+type FilterChoice = { value: string; label: string };
+
+function HeadingFilter({
+  label,
+  active,
+  align = "start",
+  value,
+  choices,
+  onSelect,
+}: {
+  label: string;
+  active?: string | null;
+  align?: "start" | "end";
+  value: string;
+  choices: FilterChoice[];
+  onSelect: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {label}
+          {active ? (
+            <span className="rounded-full bg-startup/15 px-1.5 py-0.5 text-[10px] font-bold text-startup">
+              {active}
+            </span>
+          ) : null}
+          <ChevronDown className="h-3 w-3" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align={align} className="w-56 p-1">
+        {choices.map((choice) => (
+          <button
+            key={choice.value}
+            type="button"
+            onClick={() => {
+              onSelect(choice.value);
+              setOpen(false);
+            }}
+            className={cn(
+              "w-full rounded-md px-2 py-1.5 text-start text-sm text-foreground transition-colors hover:bg-accent",
+              choice.value === value && "bg-accent font-bold",
+            )}
+          >
+            {choice.label}
+          </button>
+        ))}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function StartupsPage() {
   const navigate = useNavigate();
   const { data: me } = useQuery(meQueryOptions());
   const { data: startups = [], isLoading } = useQuery(startupsQueryOptions());
   const [filter, setFilter] = useState("");
   const [fieldFilter, setFieldFilter] = useState("");
-  const [sortBy, setSortBy] = useState<SortKey>("name");
+  const [presenterFilter, setPresenterFilter] = useState("");
+  const [sortBy, setSortBy] = useState<SortKey>("none");
   const [csvBlob, setCsvBlob] = useState<Blob | null>(null);
   const [isPreparingCsv, setIsPreparingCsv] = useState(false);
   const canEdit = !!(me?.isAdmin || me?.isStartupManager);
@@ -59,10 +124,19 @@ function StartupsPage() {
     return [...seen].sort((a, b) => a.localeCompare(b, "he"));
   }, [startups]);
 
+  const presenters = useMemo(() => {
+    const seen = new Set<string>();
+    for (const s of startups) {
+      for (const name of splitNames(s.presenters)) seen.add(name);
+    }
+    return [...seen].sort((a, b) => a.localeCompare(b, "he"));
+  }, [startups]);
+
   const shown = useMemo(() => {
     const list = startups.filter((s) => {
       if (f && !s.name.toLocaleLowerCase("he").startsWith(f)) return false;
       if (fieldFilter && (s.field ?? "").trim() !== fieldFilter) return false;
+      if (presenterFilter && !splitNames(s.presenters).includes(presenterFilter)) return false;
       return true;
     });
 
@@ -84,7 +158,16 @@ function StartupsPage() {
       }
       return compareByName(a, b);
     });
-  }, [startups, f, fieldFilter, sortBy]);
+  }, [startups, f, fieldFilter, presenterFilter, sortBy]);
+
+  const hasFilters = !!(filter || fieldFilter || presenterFilter || sortBy !== "none");
+
+  function clearFilters() {
+    setFilter("");
+    setFieldFilter("");
+    setPresenterFilter("");
+    setSortBy("none");
+  }
 
   async function prepareCsv() {
     setIsPreparingCsv(true);
@@ -110,6 +193,22 @@ function StartupsPage() {
     }
   }
 
+  const fieldChoices: FilterChoice[] = [
+    { value: "", label: "כל התחומים" },
+    ...fields.map((field) => ({ value: field, label: field })),
+  ];
+
+  const presenterChoices: FilterChoice[] = [
+    { value: "", label: "כל המציגים" },
+    ...presenters.map((name) => ({ value: name, label: name })),
+  ];
+
+  const ratingChoices: FilterChoice[] = [
+    { value: "none", label: "ללא מיון" },
+    { value: "ratingDesc", label: "ציון מהגבוה" },
+    { value: "ratingAsc", label: "ציון מהנמוך" },
+  ];
+
   return (
     <AppShell>
       <Link
@@ -133,7 +232,7 @@ function StartupsPage() {
         ) : null}
       </div>
 
-      <div className="mt-5 grid max-w-3xl gap-4 sm:grid-cols-2">
+      <div className="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="startup-picker">פתיחת כרטיס סטארטאפ</Label>
           <select
@@ -176,40 +275,26 @@ function StartupsPage() {
             </datalist>
           </div>
         </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="startup-field">סינון לפי תחום</Label>
-          <select
-            id="startup-field"
-            value={fieldFilter}
-            disabled={isLoading || fields.length === 0}
-            onChange={(event) => setFieldFilter(event.target.value)}
-            className={SELECT_CLASS}
-          >
-            <option value="">כל התחומים</option>
-            {fields.map((field) => (
-              <option key={field} value={field}>
-                {field}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="startup-sort">מיון לפי</Label>
-          <select
-            id="startup-sort"
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as SortKey)}
-            className={SELECT_CLASS}
-          >
-            <option value="name">שם א-ת</option>
-            <option value="field">תחום א-ת</option>
-            <option value="ratingDesc">ציון מהגבוה</option>
-            <option value="ratingAsc">ציון מהנמוך</option>
-          </select>
-        </div>
       </div>
+
+      {hasFilters ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>
+            {fieldFilter ? `תחום: ${fieldFilter}` : ""}
+            {presenterFilter ? ` מציגים: ${presenterFilter}` : ""}
+            {sortBy === "ratingDesc" ? " מיון: ציון מהגבוה" : ""}
+            {sortBy === "ratingAsc" ? " מיון: ציון מהנמוך" : ""}
+            {sortBy === "field" ? " מיון: לפי תחום" : ""}
+          </span>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="rounded-full border border-border px-2 py-0.5 font-bold text-foreground transition-colors hover:border-startup"
+          >
+            נקה סינון
+          </button>
+        </div>
+      ) : null}
 
       {isLoading ? (
         <p className="mt-6 text-sm text-muted-foreground">טוען…</p>
@@ -219,16 +304,65 @@ function StartupsPage() {
         </p>
       ) : (
         <>
-          <div
-            className={cn(ROW_GRID, "mt-6 hidden px-4 pb-1 text-xs text-muted-foreground sm:grid")}
-          >
-            <span className="min-w-0" />
-            <span className="min-w-0">תחום</span>
-            <span className="min-w-0">מציגים</span>
-            <span className="text-end">דירוג</span>
+          <div className="mt-6 flex flex-wrap items-center gap-4 sm:hidden">
+            <HeadingFilter
+              label="תחום"
+              active={fieldFilter}
+              value={fieldFilter}
+              choices={fieldChoices}
+              onSelect={setFieldFilter}
+            />
+            <HeadingFilter
+              label="מציגים"
+              active={presenterFilter}
+              value={presenterFilter}
+              choices={presenterChoices}
+              onSelect={setPresenterFilter}
+            />
+            <HeadingFilter
+              label="דירוג"
+              active={sortBy === "ratingDesc" ? "מהגבוה" : sortBy === "ratingAsc" ? "מהנמוך" : null}
+              value={sortBy}
+              choices={ratingChoices}
+              onSelect={(value) => setSortBy(value as SortKey)}
+            />
           </div>
 
-          <ul className="mt-2 space-y-3 sm:mt-1">
+          <div className={cn(ROW_GRID, "hidden px-4 pb-1 sm:grid")}>
+            <span className="min-w-0" />
+            <span className="min-w-0">
+              <HeadingFilter
+                label="תחום"
+                active={fieldFilter}
+                value={fieldFilter}
+                choices={fieldChoices}
+                onSelect={setFieldFilter}
+              />
+            </span>
+            <span className="min-w-0">
+              <HeadingFilter
+                label="מציגים"
+                active={presenterFilter}
+                value={presenterFilter}
+                choices={presenterChoices}
+                onSelect={setPresenterFilter}
+              />
+            </span>
+            <span className="text-end">
+              <HeadingFilter
+                label="דירוג"
+                align="end"
+                active={
+                  sortBy === "ratingDesc" ? "מהגבוה" : sortBy === "ratingAsc" ? "מהנמוך" : null
+                }
+                value={sortBy}
+                choices={ratingChoices}
+                onSelect={(value) => setSortBy(value as SortKey)}
+              />
+            </span>
+          </div>
+
+          <ul className="mt-2 space-y-3">
             {shown.map((s) => (
               <li key={s.id}>
                 <Link
