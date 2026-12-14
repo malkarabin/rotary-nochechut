@@ -15,9 +15,10 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
-import { Route as AuthenticatedStartupsRouteImport } from './routes/_authenticated/startups'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminPeopleRouteImport } from './routes/_authenticated/admin/people'
+import { Route as AuthenticatedStartupsIndexRouteImport } from './routes/_authenticated/startups/index'
+import { Route as AuthenticatedStartupsIdRouteImport } from './routes/_authenticated/startups/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -48,11 +49,6 @@ const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedStartupsRoute = AuthenticatedStartupsRouteImport.update({
-  id: '/startups',
-  path: '/startups',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -64,6 +60,17 @@ const AuthenticatedAdminPeopleRoute =
     path: '/admin/people',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStartupsIndexRoute =
+  AuthenticatedStartupsIndexRouteImport.update({
+    id: '/startups/',
+    path: '/startups/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStartupsIdRoute = AuthenticatedStartupsIdRouteImport.update({
+  id: '/startups/$id',
+  path: '/startups/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -71,9 +78,10 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/home': typeof AuthenticatedHomeRoute
-  '/startups': typeof AuthenticatedStartupsRoute
   '/admin/people': typeof AuthenticatedAdminPeopleRoute
+  '/startups/$id': typeof AuthenticatedStartupsIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/startups/': typeof AuthenticatedStartupsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -81,9 +89,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/home': typeof AuthenticatedHomeRoute
-  '/startups': typeof AuthenticatedStartupsRoute
   '/admin/people': typeof AuthenticatedAdminPeopleRoute
+  '/startups/$id': typeof AuthenticatedStartupsIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/startups': typeof AuthenticatedStartupsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,9 +102,10 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
-  '/_authenticated/startups': typeof AuthenticatedStartupsRoute
   '/_authenticated/admin/people': typeof AuthenticatedAdminPeopleRoute
+  '/_authenticated/startups/$id': typeof AuthenticatedStartupsIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/startups/': typeof AuthenticatedStartupsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,9 +115,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/history'
     | '/home'
-    | '/startups'
     | '/admin/people'
+    | '/startups/$id'
     | '/admin/'
+    | '/startups/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -115,9 +126,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/history'
     | '/home'
-    | '/startups'
     | '/admin/people'
+    | '/startups/$id'
     | '/admin'
+    | '/startups'
   id:
     | '__root__'
     | '/'
@@ -126,9 +138,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/history'
     | '/_authenticated/home'
-    | '/_authenticated/startups'
     | '/_authenticated/admin/people'
+    | '/_authenticated/startups/$id'
     | '/_authenticated/admin/'
+    | '/_authenticated/startups/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -182,13 +195,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/startups': {
-      id: '/_authenticated/startups'
-      path: '/startups'
-      fullPath: '/startups'
-      preLoaderRoute: typeof AuthenticatedStartupsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/admin'
@@ -203,23 +209,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPeopleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/startups/': {
+      id: '/_authenticated/startups/'
+      path: '/startups'
+      fullPath: '/startups/'
+      preLoaderRoute: typeof AuthenticatedStartupsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/startups/$id': {
+      id: '/_authenticated/startups/$id'
+      path: '/startups/$id'
+      fullPath: '/startups/$id'
+      preLoaderRoute: typeof AuthenticatedStartupsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
-  AuthenticatedStartupsRoute: typeof AuthenticatedStartupsRoute
   AuthenticatedAdminPeopleRoute: typeof AuthenticatedAdminPeopleRoute
+  AuthenticatedStartupsIdRoute: typeof AuthenticatedStartupsIdRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedStartupsIndexRoute: typeof AuthenticatedStartupsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
-  AuthenticatedStartupsRoute: AuthenticatedStartupsRoute,
   AuthenticatedAdminPeopleRoute: AuthenticatedAdminPeopleRoute,
+  AuthenticatedStartupsIdRoute: AuthenticatedStartupsIdRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedStartupsIndexRoute: AuthenticatedStartupsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

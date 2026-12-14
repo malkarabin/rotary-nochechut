@@ -74,6 +74,7 @@ export const meQueryOptions = () =>
         email: profile?.email ?? user.email ?? "",
         fullName: profile?.full_name || (user.email ?? "").split("@")[0] || "",
         isAdmin: (roles ?? []).some((r) => r.role === "admin"),
+        isStartupManager: (roles ?? []).some((r) => r.role === "startup_manager"),
       };
     },
   });
@@ -111,9 +112,13 @@ export const peopleQueryOptions = () =>
       const adminIds = new Set(
         (roles ?? []).filter((r) => r.role === "admin").map((r) => r.user_id),
       );
+      const managerIds = new Set(
+        (roles ?? []).filter((r) => r.role === "startup_manager").map((r) => r.user_id),
+      );
       return (profiles ?? []).map((p) => ({
         ...(p as Profile),
         isAdmin: adminIds.has(p.id),
+        isStartupManager: managerIds.has(p.id),
       }));
     },
   });
@@ -185,17 +190,23 @@ export const personHistoryQueryOptions = (userId: string) =>
   });
 
 export async function setAdmin(userId: string, makeAdmin: boolean) {
-  if (makeAdmin) {
-    const { error } = await supabase
-      .from("user_roles")
-      .insert({ user_id: userId, role: "admin" });
+  return setRole(userId, "admin", makeAdmin);
+}
+
+export async function setRole(
+  userId: string,
+  role: "admin" | "startup_manager",
+  grant: boolean,
+) {
+  if (grant) {
+    const { error } = await supabase.from("user_roles").insert({ user_id: userId, role });
     if (error) throw error;
   } else {
     const { error } = await supabase
       .from("user_roles")
       .delete()
       .eq("user_id", userId)
-      .eq("role", "admin");
+      .eq("role", role);
     if (error) throw error;
   }
 }

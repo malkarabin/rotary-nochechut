@@ -61,6 +61,115 @@ export type Database = {
         }
         Relationships: []
       }
+      startup_ratings: {
+        Row: {
+          created_at: string
+          id: string
+          interest: Database["public"]["Enums"]["startup_interest"] | null
+          notes: string
+          overall_impression: number | null
+          pitch_quality: number | null
+          presentation_quality: number | null
+          startup_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          interest?: Database["public"]["Enums"]["startup_interest"] | null
+          notes?: string
+          overall_impression?: number | null
+          pitch_quality?: number | null
+          presentation_quality?: number | null
+          startup_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          interest?: Database["public"]["Enums"]["startup_interest"] | null
+          notes?: string
+          overall_impression?: number | null
+          pitch_quality?: number | null
+          presentation_quality?: number | null
+          startup_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "startup_ratings_startup_id_fkey"
+            columns: ["startup_id"]
+            isOneToOne: false
+            referencedRelation: "startups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      startups: {
+        Row: {
+          business_model: string
+          created_at: string
+          created_by: string | null
+          customers_details: string
+          go_to_market: string
+          has_customers: boolean | null
+          id: string
+          market: string
+          name: string
+          owners: string
+          presentation_url: string
+          presenters: string
+          problem: string
+          solution: string
+          team: string
+          updated_at: string
+          website_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_model?: string
+          created_at?: string
+          created_by?: string | null
+          customers_details?: string
+          go_to_market?: string
+          has_customers?: boolean | null
+          id?: string
+          market?: string
+          name: string
+          owners?: string
+          presentation_url?: string
+          presenters?: string
+          problem?: string
+          solution?: string
+          team?: string
+          updated_at?: string
+          website_url?: string
+        }
+        Update: {
+          business_model?: string
+          created_at?: string
+          created_by?: string | null
+          customers_details?: string
+          go_to_market?: string
+          has_customers?: boolean | null
+          id?: string
+          market?: string
+          name?: string
+          owners?: string
+          presentation_url?: string
+          presenters?: string
+          problem?: string
+          solution?: string
+          team?: string
+          updated_at?: string
+          website_url?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -98,7 +207,8 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "participant"
+      app_role: "admin" | "participant" | "startup_manager"
+      startup_interest: "yes" | "maybe" | "no"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -226,7 +336,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "participant"],
+      app_role: ["admin", "participant", "startup_manager"],
+      startup_interest: ["yes", "maybe", "no"],
     },
   },
 } as const

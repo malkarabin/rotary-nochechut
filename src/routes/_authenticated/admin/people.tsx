@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Search, ShieldCheck } from "lucide-react";
+import { Rocket, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   peopleQueryOptions,
   personHistoryQueryOptions,
   setAdmin,
+  setRole,
 } from "@/lib/attendance";
 
 export const Route = createFileRoute("/_authenticated/admin/people")({
@@ -53,6 +54,17 @@ function PeoplePage() {
     onSuccess: () => {
       toast.success("ההרשאה עודכנה");
       queryClient.invalidateQueries({ queryKey: ["people"] });
+    },
+    onError: (error: Error) => toast.error("עדכון ההרשאה נכשל", { description: error.message }),
+  });
+
+  const managerMutation = useMutation({
+    mutationFn: ({ userId, grant }: { userId: string; grant: boolean }) =>
+      setRole(userId, "startup_manager", grant),
+    onSuccess: () => {
+      toast.success("ההרשאה עודכנה");
+      queryClient.invalidateQueries({ queryKey: ["people"] });
+      queryClient.invalidateQueries({ queryKey: ["me"] });
     },
     onError: (error: Error) => toast.error("עדכון ההרשאה נכשל", { description: error.message }),
   });
@@ -119,6 +131,11 @@ function PeoplePage() {
                         <ShieldCheck className="h-3 w-3" /> אדמין
                       </span>
                     ) : null}
+                    {person.isStartupManager ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-startup px-2 py-0.5 text-xs font-bold text-startup-foreground">
+                        <Rocket className="h-3 w-3" /> אחראי סטארטאפים
+                      </span>
+                    ) : null}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground" dir="ltr">
                     {person.email}
@@ -130,6 +147,16 @@ function PeoplePage() {
                   onClick={() => setOpenId(openId === person.id ? null : person.id)}
                 >
                   {openId === person.id ? "סגור" : "היסטוריה"}
+                </Button>
+                <Button
+                  variant={person.isStartupManager ? "ghost" : "secondary"}
+                  size="sm"
+                  disabled={managerMutation.isPending}
+                  onClick={() =>
+                    managerMutation.mutate({ userId: person.id, grant: !person.isStartupManager })
+                  }
+                >
+                  {person.isStartupManager ? "הסר אחראי סטארטאפים" : "הפוך לאחראי סטארטאפים"}
                 </Button>
                 {person.id === me.userId ? null : (
                   <Button
