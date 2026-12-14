@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, Download, FileDown, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { meQueryOptions } from "@/lib/attendance";
 import { deliverFile } from "@/lib/download";
 import { createStartupsCsvBlob, startupsQueryOptions } from "@/lib/startups";
@@ -25,16 +26,65 @@ export const Route = createFileRoute("/_authenticated/startups/")({
   component: StartupsPage,
 });
 
+type SortKey = "name" | "field" | "ratingDesc" | "ratingAsc";
+
+const ROW_GRID =
+  "grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_5rem] sm:items-center sm:gap-6";
+
+const SELECT_CLASS =
+  "h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+
+function compareByName(a: { name: string }, b: { name: string }) {
+  return a.name.localeCompare(b.name, "he");
+}
+
 function StartupsPage() {
   const navigate = useNavigate();
   const { data: me } = useQuery(meQueryOptions());
   const { data: startups = [], isLoading } = useQuery(startupsQueryOptions());
   const [filter, setFilter] = useState("");
+  const [fieldFilter, setFieldFilter] = useState("");
+  const [sortBy, setSortBy] = useState<SortKey>("name");
   const [csvBlob, setCsvBlob] = useState<Blob | null>(null);
   const [isPreparingCsv, setIsPreparingCsv] = useState(false);
   const canEdit = !!(me?.isAdmin || me?.isStartupManager);
   const f = filter.trim().toLocaleLowerCase("he");
-  const shown = f ? startups.filter((s) => s.name.toLocaleLowerCase("he").startsWith(f)) : startups;
+
+  const fields = useMemo(() => {
+    const seen = new Set<string>();
+    for (const s of startups) {
+      const value = (s.field ?? "").trim();
+      if (value) seen.add(value);
+    }
+    return [...seen].sort((a, b) => a.localeCompare(b, "he"));
+  }, [startups]);
+
+  const shown = useMemo(() => {
+    const list = startups.filter((s) => {
+      if (f && !s.name.toLocaleLowerCase("he").startsWith(f)) return false;
+      if (fieldFilter && (s.field ?? "").trim() !== fieldFilter) return false;
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "field") {
+        const af = (a.field ?? "").trim();
+        const bf = (b.field ?? "").trim();
+        if (!af && !bf) return compareByName(a, b);
+        if (!af) return 1;
+        if (!bf) return -1;
+        return af.localeCompare(bf, "he") || compareByName(a, b);
+      }
+      if (sortBy === "ratingDesc" || sortBy === "ratingAsc") {
+        const av = a.avgOverall;
+        const bv = b.avgOverall;
+        if (av === null || av === undefined) return 1;
+        if (bv === null || bv === undefined) return -1;
+        return sortBy === "ratingDesc" ? bv - av : av - bv;
+      }
+      return compareByName(a, b);
+    });
+  }, [startups, f, fieldFilter, sortBy]);
 
   async function prepareCsv() {
     setIsPreparingCsv(true);
@@ -83,7 +133,7 @@ function StartupsPage() {
         ) : null}
       </div>
 
-      <div className="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2">
+      <div className="mt-5 grid max-w-3xl gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="startup-picker">פתיחת כרטיס סטארטאפ</Label>
           <select
@@ -95,7 +145,7 @@ function StartupsPage() {
                 void navigate({ to: "/startups/$id", params: { id: event.target.value } });
               }
             }}
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            className={SELECT_CLASS}
           >
             <option value="">בחירת סטארטאפ…</option>
             {startups.map((startup) => (
@@ -126,46 +176,93 @@ function StartupsPage() {
             </datalist>
           </div>
         </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="startup-field">סינון לפי תחום</Label>
+          <select
+            id="startup-field"
+            value={fieldFilter}
+            disabled={isLoading || fields.length === 0}
+            onChange={(event) => setFieldFilter(event.target.value)}
+            className={SELECT_CLASS}
+          >
+            <option value="">כל התחומים</option>
+            {fields.map((field) => (
+              <option key={field} value={field}>
+                {field}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="startup-sort">מיון לפי</Label>
+          <select
+            id="startup-sort"
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value as SortKey)}
+            className={SELECT_CLASS}
+          >
+            <option value="name">שם א-ת</option>
+            <option value="field">תחום א-ת</option>
+            <option value="ratingDesc">ציון מהגבוה</option>
+            <option value="ratingAsc">ציון מהנמוך</option>
+          </select>
+        </div>
       </div>
 
       {isLoading ? (
         <p className="mt-6 text-sm text-muted-foreground">טוען…</p>
       ) : shown.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-          {startups.length === 0 ? "עדיין לא נוספו סטארטאפים." : "לא נמצאו סטארטאפים בשם הזה."}
+          {startups.length === 0 ? "עדיין לא נוספו סטארטאפים." : "לא נמצאו סטארטאפים בסינון הזה."}
         </p>
       ) : (
-        <ul className="mt-6 space-y-3">
-          {shown.map((s) => (
-            <li key={s.id}>
-              <Link
-                to="/startups/$id"
-                params={{ id: s.id }}
-                className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-startup sm:flex-row sm:items-center sm:gap-6"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold text-card-foreground">{s.name}</span>
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs text-muted-foreground">תחום</span>
-                  <span className="block truncate text-sm text-foreground">{s.field || "—"}</span>
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs text-muted-foreground">מציגים</span>
-                  <span className="block truncate text-sm text-foreground">
-                    {s.presenters || "—"}
+        <>
+          <div
+            className={cn(ROW_GRID, "mt-6 hidden px-4 pb-1 text-xs text-muted-foreground sm:grid")}
+          >
+            <span className="min-w-0" />
+            <span className="min-w-0">תחום</span>
+            <span className="min-w-0">מציגים</span>
+            <span className="text-end">דירוג</span>
+          </div>
+
+          <ul className="mt-2 space-y-3 sm:mt-1">
+            {shown.map((s) => (
+              <li key={s.id}>
+                <Link
+                  to="/startups/$id"
+                  params={{ id: s.id }}
+                  className={cn(
+                    ROW_GRID,
+                    "rounded-2xl border border-border bg-card p-4 transition-colors hover:border-startup",
+                  )}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-bold text-card-foreground">{s.name}</span>
                   </span>
-                </span>
-                <span className="shrink-0 text-end">
-                  <span className="block text-lg font-black text-startup">
-                    {s.avgOverall ?? "—"}
+                  <span className="min-w-0">
+                    <span className="block text-xs text-muted-foreground sm:hidden">תחום</span>
+                    <span className="block truncate text-sm text-foreground">{s.field || "—"}</span>
                   </span>
-                  <span className="block text-xs text-muted-foreground">{s.raters} מדרגים</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <span className="min-w-0">
+                    <span className="block text-xs text-muted-foreground sm:hidden">מציגים</span>
+                    <span className="block truncate text-sm text-foreground">
+                      {s.presenters || "—"}
+                    </span>
+                  </span>
+                  <span className="text-end">
+                    <span className="block text-lg font-black text-startup">
+                      {s.avgOverall ?? "—"}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{s.raters} מדרגים</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </AppShell>
   );
