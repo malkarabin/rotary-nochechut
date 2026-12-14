@@ -1,12 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ArrowRight, ChevronDown, Download, FileDown, Plus, Search } from "lucide-react";
+import { ArrowRight, ChevronDown, Download, FileDown, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { meQueryOptions } from "@/lib/attendance";
@@ -106,14 +104,12 @@ function StartupsPage() {
   const navigate = useNavigate();
   const { data: me } = useQuery(meQueryOptions());
   const { data: startups = [], isLoading } = useQuery(startupsQueryOptions());
-  const [filter, setFilter] = useState("");
   const [fieldFilter, setFieldFilter] = useState("");
   const [presenterFilter, setPresenterFilter] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("none");
   const [csvBlob, setCsvBlob] = useState<Blob | null>(null);
   const [isPreparingCsv, setIsPreparingCsv] = useState(false);
   const canEdit = !!(me?.isAdmin || me?.isStartupManager);
-  const f = filter.trim().toLocaleLowerCase("he");
 
   const fields = useMemo(() => {
     const seen = new Set<string>();
@@ -134,7 +130,6 @@ function StartupsPage() {
 
   const shown = useMemo(() => {
     const list = startups.filter((s) => {
-      if (f && !s.name.toLocaleLowerCase("he").startsWith(f)) return false;
       if (fieldFilter && (s.field ?? "").trim() !== fieldFilter) return false;
       if (presenterFilter && !splitNames(s.presenters).includes(presenterFilter)) return false;
       return true;
@@ -158,12 +153,11 @@ function StartupsPage() {
       }
       return compareByName(a, b);
     });
-  }, [startups, f, fieldFilter, presenterFilter, sortBy]);
+  }, [startups, fieldFilter, presenterFilter, sortBy]);
 
-  const hasFilters = !!(filter || fieldFilter || presenterFilter || sortBy !== "none");
+  const hasFilters = !!(fieldFilter || presenterFilter || sortBy !== "none");
 
   function clearFilters() {
-    setFilter("");
     setFieldFilter("");
     setPresenterFilter("");
     setSortBy("none");
@@ -232,49 +226,25 @@ function StartupsPage() {
         ) : null}
       </div>
 
-      <div className="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2 sm:items-end">
-        <div className="space-y-2">
-          <Label htmlFor="startup-picker">פתיחת כרטיס סטארטאפ</Label>
-          <select
-            id="startup-picker"
-            value=""
-            disabled={isLoading || startups.length === 0}
-            onChange={(event) => {
-              if (event.target.value) {
-                void navigate({ to: "/startups/$id", params: { id: event.target.value } });
-              }
-            }}
-            className={SELECT_CLASS}
-          >
-            <option value="">בחירת סטארטאפ…</option>
-            {startups.map((startup) => (
-              <option key={startup.id} value={startup.id}>
-                {startup.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="startup-name"
-              list="startup-names"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              placeholder="חיפוש סטארטאפ לפתיחת הכרטיס"
-              autoComplete="off"
-              aria-label="חיפוש סטארטאפ לפתיחת הכרטיס"
-              className="pe-9"
-            />
-            <datalist id="startup-names">
-              {startups.map((s) => (
-                <option key={s.id} value={s.name} />
-              ))}
-            </datalist>
-          </div>
-        </div>
+      <div className="mt-5 max-w-sm">
+        <select
+          id="startup-picker"
+          value=""
+          disabled={isLoading || startups.length === 0}
+          onChange={(event) => {
+            if (event.target.value) {
+              void navigate({ to: "/startups/$id", params: { id: event.target.value } });
+            }
+          }}
+          className={SELECT_CLASS}
+        >
+          <option value="">בחירת סטארטאפ…</option>
+          {startups.map((startup) => (
+            <option key={startup.id} value={startup.id}>
+              {startup.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       {hasFilters ? (
