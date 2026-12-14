@@ -165,7 +165,7 @@ function AuthPage() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img src={rotaryLogo.url} alt="Rotary Club of Afeq AvivTEK" className="h-12 w-12" />
-            <h1 className="text-3xl font-black text-foreground">נוכחות</h1>
+            <h1 className="text-3xl font-black text-foreground">נוכחות / מעקב סטארטאפים</h1>
           </div>
           <button
             type="button"

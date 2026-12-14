@@ -47,7 +47,7 @@ function HomePage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-black text-foreground">נוכחות</h1>
+      <h1 className="text-2xl font-black text-foreground">נוכחות / מעקב סטארטאפים</h1>
       {me?.fullName ? (
         <p className="mt-1 text-lg font-bold text-foreground">{me.fullName}</p>
       ) : null}

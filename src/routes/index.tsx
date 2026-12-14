@@ -52,9 +52,9 @@ function Landing() {
         <div className="space-y-5">
           <img src={rotaryLogo.url} alt="Rotary Club of Afeq AvivTEK" className="h-24 w-24" />
           <h1 className="text-4xl leading-tight font-black tracking-tight text-foreground sm:text-5xl">
-            נוכחות בלחיצה אחת.
+            נוכחות בלחיצה אחת
             <br />
-            <span className="text-primary">מעקב ודירוג סטארטאפים.</span>
+            <span className="text-primary">מעקב ודירוג סטארטאפים</span>
           </h1>
           <p className="max-w-xl text-lg text-muted-foreground">
             לוחצים על <strong className="text-foreground">הגעתי</strong> ושעת ההגעה נרשמת.

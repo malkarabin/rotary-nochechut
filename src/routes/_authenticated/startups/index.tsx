@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Download, FileDown, Plus, Search } from "lucide-react";
+import { ArrowRight, Download, FileDown, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,12 @@ function StartupsPage() {
 
   return (
     <AppShell>
+      <Link
+        to="/home"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowRight className="h-4 w-4" /> חזרה
+      </Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="me-auto text-2xl font-black text-foreground">סטארטאפים</h1>
         <Button variant="outline" onClick={handleCsvClick} disabled={isPreparingCsv}>

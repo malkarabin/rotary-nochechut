@@ -66,7 +66,9 @@ function ResetPasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12">
       <div className="w-full max-w-md">
-        <h1 className="text-center text-3xl font-black text-foreground">נוכחות</h1>
+        <h1 className="text-center text-3xl font-black text-foreground">
+          נוכחות / מעקב סטארטאפים
+        </h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
           הגדרת סיסמה חדשה
         </p>
