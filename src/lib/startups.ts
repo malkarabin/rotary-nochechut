@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { buildStartupsCsv } from "@/lib/startups-csv";
 
 export type Startup = Database["public"]["Tables"]["startups"]["Row"];
 export type StartupInput = Omit<Startup, "id" | "created_at" | "updated_at" | "created_by">;
@@ -22,9 +23,19 @@ export const DESCRIPTION_FIELDS: { key: keyof StartupInput; label: string; long?
 ];
 
 export const emptyStartup = (): StartupInput => ({
-  name: "", presenters: "", owners: "", problem: "", solution: "", market: "", team: "",
-  business_model: "", go_to_market: "", website_url: "", has_customers: null,
-  customers_details: "", presentation_url: "",
+  name: "",
+  presenters: "",
+  owners: "",
+  problem: "",
+  solution: "",
+  market: "",
+  team: "",
+  business_model: "",
+  go_to_market: "",
+  website_url: "",
+  has_customers: null,
+  customers_details: "",
+  presentation_url: "",
 });
 
 export function average(values: (number | null)[]): number | null {
@@ -57,7 +68,11 @@ export const startupsQueryOptions = () =>
       if (rErr) throw rErr;
       return (data ?? []).map((s) => {
         const mine = (ratings ?? []).filter((r) => r.startup_id === s.id);
-        return { ...s, raters: mine.length, avgOverall: average(mine.map((r) => r.overall_impression)) };
+        return {
+          ...s,
+          raters: mine.length,
+          avgOverall: average(mine.map((r) => r.overall_impression)),
+        };
       });
     },
   });
@@ -66,7 +81,11 @@ export const startupQueryOptions = (id: string) =>
   queryOptions({
     queryKey: ["startup", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("startups").select("*").eq("id", id).maybeSingle();
+      const { data, error } = await supabase
+        .from("startups")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -85,7 +104,10 @@ export const ratingsQueryOptions = (startupId: string) =>
       const ids = (data ?? []).map((r) => r.user_id);
       const names = new Map<string, string>();
       if (ids.length) {
-        const { data: profiles } = await supabase.from("profiles").select("id, full_name, email").in("id", ids);
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, full_name, email")
+          .in("id", ids);
         for (const p of profiles ?? []) names.set(p.id, p.full_name || p.email);
       }
       return (data ?? []).map((r) => ({ ...r, raterName: names.get(r.user_id) ?? "—" }));
@@ -124,9 +146,29 @@ export type RatingInput = Pick<
 export async function saveRating(startupId: string, input: RatingInput) {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error("לא מחובר");
-  const { error } = await supabase.from("startup_ratings").upsert(
-    { ...input, startup_id: startupId, user_id: u.user.id, updated_at: new Date().toISOString() },
-    { onConflict: "startup_id,user_id" },
-  );
+  const { error } = await supabase
+    .from("startup_ratings")
+    .upsert(
+      { ...input, startup_id: startupId, user_id: u.user.id, updated_at: new Date().toISOString() },
+      { onConflict: "startup_id,user_id" },
+    );
   if (error) throw error;
+}
+
+export async function createStartupsCsvBlob(): Promise<Blob> {
+  const [startupsResult, ratingsResult, profilesResult] = await Promise.all([
+    supabase.from("startups").select("*").order("name"),
+    supabase.from("startup_ratings").select("*").order("updated_at", { ascending: false }),
+    supabase.from("profiles").select("id, full_name, email"),
+  ]);
+  if (startupsResult.error) throw startupsResult.error;
+  if (ratingsResult.error) throw ratingsResult.error;
+  if (profilesResult.error) throw profilesResult.error;
+
+  const csv = buildStartupsCsv(
+    startupsResult.data ?? [],
+    ratingsResult.data ?? [],
+    profilesResult.data ?? [],
+  );
+  return new Blob([csv], { type: "text/csv;charset=utf-8" });
 }
