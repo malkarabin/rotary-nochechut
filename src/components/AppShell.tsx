@@ -43,7 +43,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
             <Link
               to="/startups"
-              className={linkClass}
+              className={`${linkClass} rounded-full border-2 border-startup`}
+              inactiveProps={{
+                className: "bg-startup/15 text-foreground hover:bg-startup/25",
+              }}
               activeProps={{
                 className: "bg-startup text-startup-foreground hover:bg-startup hover:text-startup-foreground",
               }}
