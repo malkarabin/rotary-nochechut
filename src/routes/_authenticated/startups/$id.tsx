@@ -117,7 +117,13 @@ function DeleteStartupButton({ id, className }: { id: string; className?: string
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="destructive" className={className} disabled={del.isPending}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className={className}
+          disabled={del.isPending}
+        >
           <Trash2 className="size-4" /> מחיקת סטארטאפ
         </Button>
       </AlertDialogTrigger>
