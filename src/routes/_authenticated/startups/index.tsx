@@ -226,7 +226,7 @@ function StartupsPage() {
         ) : null}
       </div>
 
-      <div className="mt-5 max-w-sm">
+      <div className="mt-5 max-w-[269px]">
         <select
           id="startup-picker"
           value=""
