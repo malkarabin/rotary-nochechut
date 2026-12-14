@@ -201,6 +201,13 @@ export type Database = {
     }
     Functions: {
       check_in: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_profile_names: {
+        Args: { _ids?: string[] }
+        Returns: {
+          full_name: string
+          id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -208,6 +215,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_member: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "participant" | "startup_manager"

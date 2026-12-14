@@ -106,11 +106,8 @@ export const ratingsQueryOptions = (startupId: string) =>
       const ids = (data ?? []).map((r) => r.user_id);
       const names = new Map<string, string>();
       if (ids.length) {
-        const { data: profiles } = await supabase
-          .from("profiles")
-          .select("id, full_name, email")
-          .in("id", ids);
-        for (const p of profiles ?? []) names.set(p.id, p.full_name || p.email);
+        const { data: profiles } = await supabase.rpc("get_profile_names", { _ids: ids });
+        for (const p of profiles ?? []) names.set(p.id, p.full_name || "—");
       }
       return (data ?? []).map((r) => ({ ...r, raterName: names.get(r.user_id) ?? "—" }));
     },
@@ -161,7 +158,7 @@ export async function createStartupsCsvBlob(): Promise<Blob> {
   const [startupsResult, ratingsResult, profilesResult] = await Promise.all([
     supabase.from("startups").select("*").order("name"),
     supabase.from("startup_ratings").select("*").order("updated_at", { ascending: false }),
-    supabase.from("profiles").select("id, full_name, email"),
+    supabase.rpc("get_profile_names", {}),
   ]);
   if (startupsResult.error) throw startupsResult.error;
   if (ratingsResult.error) throw ratingsResult.error;
@@ -170,7 +167,7 @@ export async function createStartupsCsvBlob(): Promise<Blob> {
   const csv = buildStartupsCsv(
     startupsResult.data ?? [],
     ratingsResult.data ?? [],
-    profilesResult.data ?? [],
+    (profilesResult.data ?? []).map((p) => ({ ...p, email: "" })),
   );
   return new Blob([csv], { type: "text/csv;charset=utf-8" });
 }
