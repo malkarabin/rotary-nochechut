@@ -232,7 +232,7 @@ function StartupsPage() {
         ) : null}
       </div>
 
-      <div className="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2">
+      <div className="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2 sm:items-end">
         <div className="space-y-2">
           <Label htmlFor="startup-picker">פתיחת כרטיס סטארטאפ</Label>
           <select
@@ -256,7 +256,6 @@ function StartupsPage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="startup-name">סינון הרשימה לפי שם</Label>
           <div className="relative">
             <Search className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -264,8 +263,9 @@ function StartupsPage() {
               list="startup-names"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder="הקלדת תחילת השם"
+              placeholder="חיפוש סטארטאפ לפתיחת הכרטיס"
               autoComplete="off"
+              aria-label="חיפוש סטארטאפ לפתיחת הכרטיס"
               className="pe-9"
             />
             <datalist id="startup-names">
