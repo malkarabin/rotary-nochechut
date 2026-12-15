@@ -12,3 +12,4 @@
 ## Rules
 - Roles live in `user_roles` (admin, participant, startup_manager); a user may hold several at once. Why: roles are independent attributes, checked via `has_role` in RLS.
 - Startup detail route uses id "new" for the create form. Why: one screen for create/edit/view.
+- Startup forms and CSV use additional_info; legacy market, team, business_model and go_to_market columns stay deprecated and are not written by current forms. Why: preserve older versions and existing data while using one description field.

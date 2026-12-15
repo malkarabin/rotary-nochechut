@@ -4,7 +4,17 @@ import type { Database } from "@/integrations/supabase/types";
 import { buildStartupsCsv } from "@/lib/startups-csv";
 
 export type Startup = Database["public"]["Tables"]["startups"]["Row"];
-export type StartupInput = Omit<Startup, "id" | "created_at" | "updated_at" | "created_by">;
+export type StartupInput = Omit<
+  Startup,
+  | "id"
+  | "created_at"
+  | "updated_at"
+  | "created_by"
+  | "market"
+  | "team"
+  | "business_model"
+  | "go_to_market"
+>;
 export type Rating = Database["public"]["Tables"]["startup_ratings"]["Row"];
 export type Interest = Database["public"]["Enums"]["startup_interest"];
 
@@ -17,10 +27,7 @@ export const DESCRIPTION_FIELDS: { key: keyof StartupInput; label: string; long?
   { key: "field", label: "תחום" },
   { key: "problem", label: "מה הבעיה שהוא בא לפתור", long: true },
   { key: "solution", label: "מה הפתרון המוצע", long: true },
-  { key: "market", label: "השוק", long: true },
-  { key: "team", label: "הצוות", long: true },
-  { key: "business_model", label: "מודל עסקי", long: true },
-  { key: "go_to_market", label: "אסטרטגיית החדירה", long: true },
+  { key: "additional_info", label: "מידע נוסף", long: true },
 ];
 
 export const emptyStartup = (): StartupInput => ({
@@ -30,10 +37,7 @@ export const emptyStartup = (): StartupInput => ({
   field: "",
   problem: "",
   solution: "",
-  market: "",
-  team: "",
-  business_model: "",
-  go_to_market: "",
+  additional_info: "",
   website_url: "",
   has_customers: null,
   customers_details: "",

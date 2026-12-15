@@ -14,6 +14,7 @@ const startup: Startup = {
   field: "פינטech",
   problem: "בעיה",
   solution: "פתרון",
+  additional_info: "פרטים נוספים על הסטארטאפ",
   market: "שוק",
   team: "צוות",
   business_model: "מנויים",
@@ -49,6 +50,17 @@ const profile: Profile = {
 };
 
 describe("ייצוא סטארטאפים ל-CSV", () => {
+  it("מייצא מידע נוסף בעמודה אחת במקום ארבעת השדות הישנים", () => {
+    const csv = buildStartupsCsv([startup], [], []);
+    const header = csv.split("\r\n")[0] ?? "";
+    expect(header).toContain('"מידע נוסף"');
+    for (const label of ["השוק", "הצוות", "מודל עסקי", "אסטרטגיית החדירה"]) {
+      expect(header).not.toContain(`"${label}"`);
+    }
+    expect(csv).toContain('"פתרון","פרטים נוספים על הסטארטאפ","https://example.com"');
+    expect(csv).not.toContain('"מנויים"');
+  });
+
   it("כולל פרטי סטארטאפ, שם מדרג, ציונים והערות", () => {
     const csv = buildStartupsCsv([startup], [rating], [profile]);
 

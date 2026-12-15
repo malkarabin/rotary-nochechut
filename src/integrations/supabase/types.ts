@@ -111,6 +111,7 @@ export type Database = {
       }
       startups: {
         Row: {
+          additional_info: string
           business_model: string
           created_at: string
           created_by: string | null
@@ -132,6 +133,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          additional_info?: string
           business_model?: string
           created_at?: string
           created_by?: string | null
@@ -152,6 +154,7 @@ export type Database = {
           website_url?: string
         }
         Update: {
+          additional_info?: string
           business_model?: string
           created_at?: string
           created_by?: string | null
