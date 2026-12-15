@@ -122,6 +122,7 @@ export type Database = {
           id: string
           market: string
           name: string
+          needs: string
           owners: string
           presentation_url: string
           presenters: string
@@ -144,6 +145,7 @@ export type Database = {
           id?: string
           market?: string
           name: string
+          needs?: string
           owners?: string
           presentation_url?: string
           presenters?: string
@@ -165,6 +167,7 @@ export type Database = {
           id?: string
           market?: string
           name?: string
+          needs?: string
           owners?: string
           presentation_url?: string
           presenters?: string

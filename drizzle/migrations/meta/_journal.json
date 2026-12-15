@@ -36,6 +36,13 @@
       "when": 1797325762994,
       "tag": "0004_replace_startup_details_with_additional_info",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797353487023,
+      "tag": "0005_add_startup_needs",
+      "breakpoints": true
     }
   ]
 }
