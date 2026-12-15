@@ -54,7 +54,7 @@ describe("ייצוא סטארטאפים ל-CSV", () => {
   it("מייצא מידע נוסף בעמודה אחת במקום ארבעת השדות הישנים", () => {
     const csv = buildStartupsCsv([startup], [], []);
     const header = csv.split("\r\n")[0] ?? "";
-    expect(header).toContain('"מידע נוסף / מה הסטארטאפ צריך"');
+    expect(header).toContain('"מידע נוסף / מה הסטארטאפ צריך?"');
     for (const label of ["השוק", "הצוות", "מודל עסקי", "אסטרטגיית החדירה"]) {
       expect(header).not.toContain(`"${label}"`);
     }

@@ -26,9 +26,9 @@ export const DESCRIPTION_FIELDS: { key: keyof StartupInput; label: string; long?
   { key: "presenters", label: "שם המציג/ים" },
   { key: "owners", label: "שמות השותפים / בעלים" },
   { key: "field", label: "תחום" },
-  { key: "problem", label: "מה הבעיה שהוא בא לפתור", long: true },
+  { key: "problem", label: "הבעיה שהסטארטאפ פותר", long: true },
   { key: "solution", label: "מה הפתרון המוצע", long: true },
-  { key: "additional_info", label: "מידע נוסף / מה הסטארטאפ צריך", long: true },
+  { key: "additional_info", label: "מידע נוסף / מה הסטארטאפ צריך?", long: true },
 ];
 
 export const emptyStartup = (): StartupInput => ({
