@@ -14,6 +14,7 @@ export type StartupInput = Omit<
   | "team"
   | "business_model"
   | "go_to_market"
+  | "needs"
 >;
 export type Rating = Database["public"]["Tables"]["startup_ratings"]["Row"];
 export type Interest = Database["public"]["Enums"]["startup_interest"];
@@ -27,8 +28,7 @@ export const DESCRIPTION_FIELDS: { key: keyof StartupInput; label: string; long?
   { key: "field", label: "תחום" },
   { key: "problem", label: "מה הבעיה שהוא בא לפתור", long: true },
   { key: "solution", label: "מה הפתרון המוצע", long: true },
-  { key: "additional_info", label: "מידע נוסף", long: true },
-  { key: "needs", label: "מה הסטארטאפ צריך", long: true },
+  { key: "additional_info", label: "מידע נוסף / מה הסטארטאפ צריך", long: true },
 ];
 
 export const emptyStartup = (): StartupInput => ({
@@ -39,7 +39,6 @@ export const emptyStartup = (): StartupInput => ({
   problem: "",
   solution: "",
   additional_info: "",
-  needs: "",
   website_url: "",
   has_customers: null,
   customers_details: "",

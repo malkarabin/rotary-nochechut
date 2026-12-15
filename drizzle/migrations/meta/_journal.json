@@ -43,6 +43,13 @@
       "when": 1797353487023,
       "tag": "0005_add_startup_needs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797353571816,
+      "tag": "0006_deprecate_startup_needs_column",
+      "breakpoints": true
     }
   ]
 }

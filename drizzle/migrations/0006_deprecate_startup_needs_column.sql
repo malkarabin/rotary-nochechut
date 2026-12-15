@@ -1,0 +1,1 @@
+COMMENT ON COLUMN public.startups.needs IS 'DEPRECATED: replaced by additional_info, now labeled "מידע נוסף / מה הסטארטאפ צריך"';
