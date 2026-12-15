@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/startups/")({
 type SortKey = "none" | "field" | "ratingDesc" | "ratingAsc";
 
 const ROW_GRID =
-  "grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_5rem] sm:items-center sm:gap-6";
+  "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_5rem] sm:items-center sm:gap-6";
 
 const SELECT_CLASS =
   "h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -332,7 +332,7 @@ function StartupsPage() {
             </span>
           </div>
 
-          <ul className="mt-2 space-y-3">
+          <ul className="mt-2 space-y-2 sm:space-y-3">
             {shown.map((s) => (
               <li key={s.id}>
                 <Link
@@ -340,23 +340,25 @@ function StartupsPage() {
                   params={{ id: s.id }}
                   className={cn(
                     ROW_GRID,
-                    "rounded-2xl border border-border bg-card p-4 transition-colors hover:border-startup",
+                    "rounded-2xl border border-border bg-card px-4 py-2.5 transition-colors sm:p-4 hover:border-startup",
                   )}
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-bold text-card-foreground">{s.name}</span>
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs text-muted-foreground sm:hidden">תחום</span>
-                    <span className="block truncate text-sm text-foreground">{s.field || "—"}</span>
+                    <span className="block truncate text-sm text-foreground">
+                      <span className="text-xs text-muted-foreground sm:hidden">תחום: </span>
+                      {s.field || "—"}
+                    </span>
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs text-muted-foreground sm:hidden">מציגים</span>
                     <span className="block truncate text-sm text-foreground">
+                      <span className="text-xs text-muted-foreground sm:hidden">מציגים: </span>
                       {s.presenters || "—"}
                     </span>
                   </span>
-                  <span className="text-end">
+                  <span className="col-start-2 row-span-3 row-start-1 self-center text-end sm:col-start-auto sm:row-span-1 sm:row-start-auto">
                     <span className="block text-lg font-black text-startup">
                       {s.avgOverall ?? "—"}
                     </span>
