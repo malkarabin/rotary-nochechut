@@ -15,6 +15,7 @@ const startup: Startup = {
   problem: "בעיה",
   solution: "פתרון",
   additional_info: "פרטים נוספים על הסטארטאפ",
+  needs: "",
   market: "שוק",
   team: "צוות",
   business_model: "מנויים",
