@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { ArrowRight, ChevronDown, Download, FileDown, Plus } from "lucide-react";
+import { ArrowRight, ChevronDown, Download, FileDown, Plus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { meQueryOptions } from "@/lib/attendance";
 import { deliverFile } from "@/lib/download";
 import { createStartupsCsvBlob, startupsQueryOptions } from "@/lib/startups";
+import { syncStartupsFromDrive } from "@/lib/startups-import.functions";
 
 export const Route = createFileRoute("/_authenticated/startups/")({
   head: () => ({
@@ -110,6 +112,33 @@ function StartupsPage() {
   const [csvBlob, setCsvBlob] = useState<Blob | null>(null);
   const [isPreparingCsv, setIsPreparingCsv] = useState(false);
   const canEdit = !!(me?.isAdmin || me?.isStartupManager);
+  const queryClient = useQueryClient();
+  const syncFromDrive = useServerFn(syncStartupsFromDrive);
+  const sync = useMutation({
+    mutationFn: () => syncFromDrive(),
+    onSuccess: (result) => {
+      if (!result.ok) {
+        toast.error("הסנכרון נכשל", { description: result.error });
+        return;
+      }
+      setCsvBlob(null);
+      void queryClient.invalidateQueries({ queryKey: ["startups"] });
+      void queryClient.invalidateQueries({ queryKey: ["startup"] });
+      const lines = [
+        `נוספו ${result.added.length}${result.added.length ? `: ${result.added.join(", ")}` : ""}`,
+        `עודכנו ${result.updated.length}${result.updated.length ? `: ${result.updated.join(", ")}` : ""}`,
+      ];
+      toast.success("הסנכרון מהדרייב הסתיים", {
+        description: lines.join("\n"),
+        duration: 20000,
+        closeButton: true,
+        descriptionClassName: "whitespace-pre-line",
+      });
+    },
+    onError: () => {
+      toast.error("הסנכרון נכשל", { description: "נסי שוב בעוד כמה דקות." });
+    },
+  });
 
   const fields = useMemo(() => {
     const seen = new Set<string>();
@@ -217,6 +246,12 @@ function StartupsPage() {
           {csvBlob ? <Download className="h-4 w-4" /> : <FileDown className="h-4 w-4" />}
           {isPreparingCsv ? "מכין CSV…" : csvBlob ? "הורד CSV" : "ייצוא CSV"}
         </Button>
+        {canEdit ? (
+          <Button variant="outline" onClick={() => sync.mutate()} disabled={sync.isPending}>
+            <RefreshCw className={cn("h-4 w-4", sync.isPending && "animate-spin")} />
+            {sync.isPending ? "מסנכרן…" : "סנכרון מהדרייב"}
+          </Button>
+        ) : null}
         {canEdit ? (
           <Button asChild className="bg-startup text-startup-foreground hover:bg-startup/90">
             <Link to="/startups/$id" params={{ id: "new" }}>

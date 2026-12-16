@@ -11,7 +11,6 @@ export type StartupInput = Omit<
   | "updated_at"
   | "created_by"
   | "market"
-  | "team"
   | "business_model"
   | "go_to_market"
   | "needs"
@@ -25,6 +24,7 @@ export const DESCRIPTION_FIELDS: { key: keyof StartupInput; label: string; long?
   { key: "name", label: "שם הסטארטאפ" },
   { key: "presenters", label: "שם המציג/ים" },
   { key: "owners", label: "שמות השותפים / בעלים" },
+  { key: "team", label: "פרטי קשר" },
   { key: "field", label: "תחום" },
   { key: "problem", label: "הבעיה שהסטארטאפ פותר", long: true },
   { key: "solution", label: "מה הפתרון המוצע", long: true },
@@ -35,6 +35,7 @@ export const emptyStartup = (): StartupInput => ({
   name: "",
   presenters: "",
   owners: "",
+  team: "",
   field: "",
   problem: "",
   solution: "",

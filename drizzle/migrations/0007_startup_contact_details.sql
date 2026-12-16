@@ -1,0 +1,2 @@
+UPDATE public.startups SET team = '' WHERE team <> '' AND team NOT LIKE '%@%';
+COMMENT ON COLUMN public.startups.team IS 'Contact details ("פרטי קשר"): emails only, no phone numbers. Formerly the team description.';

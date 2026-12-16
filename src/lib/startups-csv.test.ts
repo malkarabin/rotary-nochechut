@@ -17,7 +17,7 @@ const startup: Startup = {
   additional_info: "פרטים נוספים על הסטארטאפ",
   needs: "",
   market: "שוק",
-  team: "צוות",
+  team: "dana@example.com",
   business_model: "מנויים",
   go_to_market: "מכירות ישירות",
   website_url: "https://example.com",
@@ -71,7 +71,8 @@ describe("ייצוא סטארטאפים ל-CSV", () => {
     expect(csv).toContain('"8","9","10","אולי"');
     expect(csv).toContain('"הערה עם ""מרכאות"""');
     expect(csv).toContain('"כן","שני לקוחות"');
-    expect(csv).toContain('"דנה ודני","פינטech","בעיה"');
+    expect(csv).toContain('"דנה ודני","dana@example.com","פינטech","בעיה"');
+    expect(csv.split("\r\n")[0]).toContain('"שמות השותפים / בעלים","פרטי קשר","תחום"');
   });
 
   it("מייצא גם סטארטאפ ללא דירוגים", () => {
